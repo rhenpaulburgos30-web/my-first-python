@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Si Kamatayan, naubusan ng GCash</title>
+<meta name="claude:search" content="A playable 9:16 preview of a 27-second flat 2D cartoon short about a tiny, broke Grim Reaper whose e-wallet runs out of balance. Press play to watch the looping SVG animation with Taglish captions and optional synth sound effects, then read the scene-by-scene script with AI video prompts, actions, dialogue, SFX and transitions. Like a storyboard or animatic for a TikTok or Reels short.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3e4da,#1c1622);--card:light-dark(#fffaf5,#271f2e);--ink:light-dark(#2b2233,#f1e8ef);--soft:light-dark(#6b5d72,#bfb0c6);--line:light-dark(#e2cfc4,#3a3044);--acc:#e8577a;--blue:#4b7bd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+h2{font-size:28px;font-weight:600}
+h3{font-size:20px;font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 64px}
+.top{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:40px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.player{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+@media(max-width:900px){.player{position:static}}
+.stage{position:relative;width:min(100%,400px,calc(80vh*9/16));aspect-ratio:9/16;border:6px solid #2b2233;border-radius:28px;overflow:hidden;background:#f6d5c4;box-shadow:0 18px 40px -18px #2b223388}
+.stage svg{display:block;width:100%;height:100%}
+.pov{position:absolute;left:6%;right:6%;top:4%;background:#fff;color:#2b2233;border:4px solid #2b2233;border-radius:14px;padding:6px 10px;font:700 clamp(14px,4.4cqw,19px)/1.15 Fredoka,sans-serif;text-align:center;transition:opacity .2s,transform .2s}
+.cap{position:absolute;left:5%;right:5%;bottom:4%;text-align:center;font:700 clamp(15px,4.6cqw,20px)/1.2 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:5px #2b2233;paint-order:stroke fill;text-shadow:0 3px 0 #2b2233;transition:opacity .15s}
+.cap b{color:#ffd76a}
+.sfx{position:absolute;font:700 44px/1 Fredoka,sans-serif;color:#ffd76a;-webkit-text-stroke:6px #2b2233;paint-order:stroke fill;transform:rotate(-12deg);pointer-events:none;opacity:0}
+.stage{container-type:inline-size}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(100%,400px)}
+button{font:700 15px Fredoka,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:3px solid #2b2233;background:var(--card);color:var(--ink);cursor:pointer}
+:root[data-theme=dark] button,:root:not([data-theme=light]) button{border-color:light-dark(#2b2233,#8a7c93)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:#2b2233}
+.bar{width:min(100%,400px);height:10px;border-radius:9px;background:var(--line);overflow:hidden;cursor:pointer}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(100%,400px)}
+.chips button{min-height:36px;padding:0 12px;font-size:13px;border-width:2px}
+.intro p{max-width:62ch;color:var(--soft);margin:12px 0 0}
+.hooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 28px}
+@media(max-width:600px){.hooks{grid-template-columns:minmax(0,1fr)}}
+.hook{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:12px 14px}
+.hook small{display:block;color:var(--acc);font-weight:800}
+.lock{background:#2b2233;color:#f6efe8;border-radius:18px;padding:16px 18px;margin-bottom:28px}
+.lock p{margin:8px 0 10px;font-size:15px}
+.scene{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:18px;margin-bottom:16px}
+.scene.cur{border-color:var(--acc)}
+.sh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:10px}
+.sh span{font-weight:800;color:var(--acc)}
+.tag{font:700 12px Nunito;background:#ffd76a;color:#2b2233;border-radius:999px;padding:2px 10px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;padding:8px 0;border-top:1px dashed var(--line)}
+.row b{font-size:14px;color:var(--soft)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.prompt{font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px}
+.copy{min-height:32px;font-size:12px;padding:0 12px;border-width:2px;margin-top:6px}
+.post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+@media(max-width:600px){.post{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--soft)}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 3.4s infinite}
+@keyframes rain{from{transform:translateY(-80px)}to{transform:translateY(80px)}}
+#rain{animation:rain .45s linear infinite}
+@keyframes flick{0%,100%{opacity:.55}50%{opacity:.35}53%{opacity:.6}}
+#glow{animation:flick 2.2s infinite}
+@media (prefers-reduced-motion:reduce){.eyes,#rain,#glow{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top">
+  <div class="player">
+    <div class="stage" id="stage">
+      <svg viewBox="0 0 360 640" id="svg" aria-label="Animation preview">
+        <defs>
+          <clipPath id="cL"><ellipse cx="-12" cy="0" rx="12" ry="14"/></clipPath>
+          <clipPath id="cR"><ellipse cx="12" cy="0" rx="12" ry="14"/></clipPath>
+        </defs>
+        <g id="cam" stroke-linejoin="round" stroke-linecap="round">
+          <!-- STREET -->
+          <g id="street">
+            <rect width="360" height="640" fill="#f6d5c4"/>
+            <rect y="0" width="360" height="170" fill="#e9c6d6"/>
+            <circle cx="270" cy="210" r="46" fill="#f9e3a7"/>
+            <g stroke="#2b2233" stroke-width="5">
+              <rect x="-10" y="190" width="110" height="300" fill="#c9b6d9"/>
+              <rect x="95" y="250" width="90" height="240" fill="#b7c7d8"/>
+              <rect x="180" y="220" width="100" height="270" fill="#d9c2c9"/>
+              <rect x="275" y="270" width="100" height="220" fill="#c8d3c0"/>
+            </g>
+            <g fill="#f9e9c4" stroke="#2b2233" stroke-width="3">
+              <rect x="15" y="215" width="22" height="26"/><rect x="55" y="215" width="22" height="26"/><rect x="15" y="265" width="22" height="26"/><rect x="55" y="265" width="22" height="26"/><rect x="15" y="315" width="22" height="26"/>
+              <rect x="115" y="275" width="20" height="24"/><rect x="150" y="275" width="20" height="24"/><rect x="115" y="320" width="20" height="24"/>
+              <rect x="200" y="245" width="24" height="26"/><rect x="240" y="245" width="24" height="26"/><rect x="240" y="295" width="24" height="26"/><rect x="200" y="345" width="24" height="26"/>
+              <rect x="295" y="295" width="22" height="24"/><rect x="330" y="295" width="22" height="24"/>
+            </g>
+            <path d="M40 120 L40 490 M320 140 L320 490" stroke="#2b2233" stroke-width="7"/>
+            <path d="M-10 150 Q60 185 140 160 T360 170 M-10 175 Q90 215 200 180 T360 195 M-10 130 Q120 170 360 150" fill="none" stroke="#2b2233" stroke-width="3"/>
+            <rect y="488" width="360" height="40" fill="#cbbdb2" stroke="#2b2233" stroke-width="5"/>
+            <rect y="526" width="360" height="120" fill="#9d8fa8"/>
+            <path d="M20 590 h50 M120 590 h50 M220 590 h50 M320 590 h50" stroke="#e9dfd2" stroke-width="6"/>
+          </g>
+          <!-- SHED (rainy night) -->
+          <g id="shed" opacity="0">
+            <rect width="360" height="640" fill="#8fa2b8"/>
+            <rect y="0" width="360" height="300" fill="#7d8ea6"/>
+            <g stroke="#2b2233" stroke-width="5" fill="#6d7d95">
+              <rect x="-10" y="250" width="90" height="250"/><rect x="280" y="230" width="90" height="270"/>
+            </g>
+            <ellipse id="glow" cx="300" cy="200" rx="90" ry="90" fill="#f9e3a7" opacity=".5"/>
+            <path d="M300 130 L300 500" stroke="#2b2233" stroke-width="7"/>
+            <path d="M300 130 h-30" stroke="#2b2233" stroke-width="7"/>
+            <rect x="255" y="128" width="26" height="12" rx="4" fill="#f9e3a7" stroke="#2b2233" stroke-width="4"/>
+            <rect y="488" width="360" height="160" fill="#6f7f96" stroke="#2b2233" stroke-width="5"/>
+            <path d="M40 300 L320 300 L300 260 L60 260 Z" fill="#c9b6d9" stroke="#2b2233" stroke-width="6"/>
+            <path d="M70 300 V500 M290 300 V500" stroke="#2b2233" stroke-width="7"/>
+            <rect x="60" y="300" width="240" height="22" fill="#e9c6d6" stroke="#2b2233" stroke-width="5"/>
+            <text x="180" y="316" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#2b2233">WAITING SHED</text>
+          </g>
+          <!-- JEEP -->
+          <g id="jeep" transform="translate(500 0)">
+            <g stroke="#2b2233" stroke-width="5">
+              <rect x="20" y="330" width="300" height="150" rx="18" fill="#a9d3c9"/>
+              <rect x="10" y="318" width="320" height="22" rx="8" fill="#f2a7b5"/>
+              <rect x="60" y="296" width="140" height="26" rx="6" fill="#fff"/>
+              <rect x="40" y="355" width="60" height="50" rx="6" fill="#e9f3f6"/>
+              <rect x="110" y="355" width="60" height="50" rx="6" fill="#e9f3f6"/>
+              <rect x="180" y="355" width="60" height="50" rx="6" fill="#e9f3f6"/>
+              <rect x="250" y="355" width="60" height="50" rx="6" fill="#e9f3f6"/>
+              <rect x="20" y="420" width="300" height="14" fill="#f9e3a7"/>
+              <circle cx="80" cy="490" r="28" fill="#4a4152"/><circle cx="270" cy="490" r="28" fill="#4a4152"/>
+            </g>
+            <circle cx="80" cy="490" r="9" fill="#cbbdb2"/><circle cx="270" cy="490" r="9" fill="#cbbdb2"/>
+            <text x="130" y="315" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="17" fill="#2b2233">QUIAPO</text>
+            <g id="arm"><path d="M70 385 Q40 395 20 392" stroke="#2b2233" stroke-width="16" fill="none"/><path d="M70 385 Q40 395 20 392" stroke="#d9a98a" stroke-width="8" fill="none"/></g>
+            <g id="drv" opacity="0">
+              <path d="M0 230 h150 a14 14 0 0 1 14 14 v30 a14 14 0 0 1 -14 14 h-110 l-18 18 v-18 h-22 a14 14 0 0 1 -14 -14 v-30 a14 14 0 0 1 14 -14z" fill="#fff" stroke="#2b2233" stroke-width="4"/>
+              <text x="75" y="266" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#2b2233" id="drvT">Bayad po!</text>
+            </g>
+          </g>
+          <ellipse id="smoke" cx="420" cy="480" rx="40" ry="26" fill="#e9dfd2" stroke="#2b2233" stroke-width="4" opacity="0"/>
+          <!-- BENCH back -->
+          <rect id="bench" x="90" y="470" width="180" height="16" fill="#b08a73" stroke="#2b2233" stroke-width="5" opacity="0"/>
+          <!-- SCYTHE -->
+          <g id="scy">
+            <path d="M0 0 L0 -200" stroke="#2b2233" stroke-width="13"/>
+            <path d="M0 0 L0 -200" stroke="#a07a5c" stroke-width="6"/>
+            <path d="M2 -198 Q-70 -214 -96 -150 Q-60 -184 2 -176 Z" fill="#cfd5dd" stroke="#2b2233" stroke-width="5"/>
+          </g>
+          <!-- KAMA -->
+          <g id="kama">
+            <g id="body">
+              <path d="M-50 0 Q-56 -70 -40 -112 Q-32 -168 0 -172 Q32 -168 40 -112 Q56 -70 50 0 Q38 -10 25 0 Q12 -10 0 0 Q-12 -10 -25 0 Q-38 -10 -50 0Z" fill="#3a3147" stroke="#2b2233" stroke-width="6"/>
+              <ellipse cx="0" cy="-114" rx="36" ry="34" fill="#1f1926"/>
+              <ellipse cx="0" cy="-112" rx="29" ry="27" fill="#f6f0e6" stroke="#2b2233" stroke-width="4"/>
+              <ellipse cx="-19" cy="-99" rx="6" ry="3.5" fill="#f2a7b5"/><ellipse cx="19" cy="-99" rx="6" ry="3.5" fill="#f2a7b5"/>
+              <g transform="translate(0 -117)">
+                <g class="eyes">
+                  <g clip-path="url(#cL)"><ellipse cx="-12" cy="0" rx="12" ry="14" fill="#fff"/><g class="pup"><circle class="pc" cx="-12" cy="0" r="6.5" fill="#2b2233"/><circle class="hl" cx="-9.5" cy="-3" r="2.2" fill="#fff"/></g><rect class="lid" x="-26" y="-15" width="28" height="0" fill="#3a3147"/></g>
+                  <g clip-path="url(#cR)"><ellipse cx="12" cy="0" rx="12" ry="14" fill="#fff"/><g class="pup"><circle class="pc" cx="12" cy="0" r="6.5" fill="#2b2233"/><circle class="hl" cx="14.5" cy="-3" r="2.2" fill="#fff"/></g><rect class="lid" x="-2" y="-15" width="28" height="0" fill="#3a3147"/></g>
+                  <ellipse cx="-12" cy="0" rx="12" ry="14" fill="none" stroke="#2b2233" stroke-width="3.5"/>
+                  <ellipse cx="12" cy="0" rx="12" ry="14" fill="none" stroke="#2b2233" stroke-width="3.5"/>
+                </g>
+                <path id="mouth" d="M-7 22 Q0 26 7 22" fill="none" stroke="#2b2233" stroke-width="3.5"/>
+                <g id="tears" opacity="0"><path class="tr" d="M-14 14 q-4 7 0 9 q4 -2 0 -9z" fill="#8ec5f0" stroke="#2b2233" stroke-width="2"/><path class="tr" d="M14 14 q-4 7 0 9 q4 -2 0 -9z" fill="#8ec5f0" stroke="#2b2233" stroke-width="2"/></g>
+                <g id="spark" opacity="0" fill="#fff"><path d="M-14 -6 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z"/><path d="M10 -6 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z"/></g>
+              </g>
+              <path id="sweat" d="M36 -138 q-8 12 0 16 q8 -4 0 -16z" fill="#8ec5f0" stroke="#2b2233" stroke-width="3" opacity="0"/>
+              <g id="hand"><rect x="10" y="-82" width="22" height="34" rx="5" fill="#2b2233"/><rect x="13" y="-78" width="16" height="24" rx="3" id="hscr" fill="#9fc3f5"/><circle cx="8" cy="-60" r="9" fill="#f6f0e6" stroke="#2b2233" stroke-width="4"/></g>
+            </g>
+          </g>
+          <!-- MOTHS -->
+          <g id="moths" opacity="0" fill="#e9dfd2" stroke="#2b2233" stroke-width="2.5">
+            <path class="m" d="M0 0 q-10 -10 -14 0 q4 8 14 0 q10 -10 14 0 q-4 8 -14 0z"/>
+            <path class="m" d="M0 0 q-10 -10 -14 0 q4 8 14 0 q10 -10 14 0 q-4 8 -14 0z"/>
+            <path class="m" d="M0 0 q-10 -10 -14 0 q4 8 14 0 q10 -10 14 0 q-4 8 -14 0z"/>
+          </g>
+          <!-- RAIN -->
+          <g id="rainW" opacity="0"><g id="rain" stroke="#dfe8f3" stroke-width="2.5"></g></g>
+          <!-- SCROLL -->
+          <g id="scroll" opacity="0">
+            <rect x="60" y="150" width="240" height="0" id="scrP" fill="#f5e6c4" stroke="#2b2233" stroke-width="5"/>
+            <rect x="48" y="138" width="264" height="18" rx="9" fill="#c99d6e" stroke="#2b2233" stroke-width="5"/>
+            <g id="scrT" opacity="0" font-family="Fredoka" font-weight="700" fill="#2b2233" text-anchor="middle">
+              <text x="180" y="190" font-size="16" fill="#b2384f">NEXT SOUL</text>
+              <text x="180" y="222" font-size="22">Lola Nena, 87</text>
+              <text x="180" y="250" font-size="17">Antipolo · 8:00 PM</text>
+              <text x="180" y="282" font-size="13" fill="#6b5d72">Mode of transport: sariling sikap</text>
+            </g>
+          </g>
+          <!-- PIN -->
+          <g id="pin" opacity="0"><rect x="0" y="0" width="150" height="34" rx="17" fill="#fff" stroke="#2b2233" stroke-width="4"/><text x="75" y="23" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="#2b2233">6 hrs walking</text></g>
+        </g>
+        <!-- PHONE overlay (not in camera) -->
+        <g id="phone" opacity="0">
+          <rect x="90" y="88" width="180" height="300" rx="26" fill="#2b2233"/>
+          <rect x="100" y="102" width="160" height="272" rx="16" fill="#eef4ff" id="pScr"/>
+          <rect x="100" y="102" width="160" height="40" rx="16" fill="#4b7bd8" id="pHead"/>
+          <rect x="100" y="126" width="160" height="16" fill="#4b7bd8" id="pHead2"/>
+          <text x="180" y="128" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="15" fill="#fff" id="pTitle">eWallet</text>
+          <g id="pBody" font-family="Fredoka" text-anchor="middle"></g>
+        </g>
+      </svg>
+      <div class="pov" id="pov">POV: Si Kamatayan, naubusan ng load 💀</div>
+      <div class="sfx" id="sfx">KLANG!</div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="bar" id="bar" role="slider" aria-label="Timeline"><i id="barI"></i></div>
+    <div class="ctrl">
+      <button id="play" class="on">Pause</button>
+      <button id="rs">Ulitin</button>
+      <button id="snd">Sound: off</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="note">Preview lang ito (animatic). Naka-loop, 27 segundo.</p>
+  </div>
+
+  <div>
+    <div class="intro">
+      <h1>Si Kamatayan, naubusan ng GCash</h1>
+      <p>Isang chibi na Grim Reaper na kayang sunduin ang kahit sino, pero hindi kayang bayaran ang jeep. 7 scenes, 27 segundo, may hugot sa gitna at bumabalik sa simula ang dulo.</p>
+    </div>
+    <div class="hooks">
+      <div class="hook"><small>Hook 1 · 0:00</small>Insufficient balance, nalaglag ang scythe.</div>
+      <div class="hook"><small>Hook 2 · 0:14</small>"Pagod na rin pala maging katapusan."</div>
+      <div class="hook"><small>Hook 3 · 0:24</small>Na-load ang ₱20, ubos agad, balik sa umpisa.</div>
+    </div>
+    <div class="lock">
+      <h3>Character lock (i-paste muna sa bawat AI prompt)</h3>
+      <p id="lockT"></p>
+      <button class="copy" data-copy="lockT">Copy</button>
+    </div>
+    <h2 style="margin-bottom:14px">Scene-by-scene</h2>
+    <div id="scenes"></div>
+    <h2 style="margin:28px 0 6px">Pang-post</h2>
+    <div class="post">
+      <div class="scene"><h3>Caption</h3><p id="capT">Ang tunay na kinakatakutan ni Kamatayan: katapusan ng buwan 💀📱 #KamatayanGCash #PinoyAnimation #hugot #BrokeGang #fyp</p><button class="copy" data-copy="capT">Copy</button></div>
+      <div class="scene"><h3>Pinned comment</h3><p id="pinT">Sino dito nagpapautang kay Kamatayan? Asahan mong babalikan ka niya 👇💀</p><button class="copy" data-copy="pinT">Copy</button><p class="note">Tip: i-cut ang huling frame sa eksaktong pose ng unang frame para hindi mapansin ang loop, at ilagay ang text hook sa unang 0.5 segundo.</p></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const LOCK = "KAMA: a tiny chibi Grim Reaper, round pear-shaped body in an oversized dark plum-black hooded robe with wavy hem, pale round skull-like face, HUGE glossy expressive cartoon eyes with big black pupils and white highlights, tiny pink blush, carries an oversized wooden scythe. Style: minimalist flat 2D cartoon, Amazing-World-of-Gumball-meets-stickman energy, thick dark plum outlines, flat muted pastel colors, no gradients, simple shapes, exaggerated eye expressions, vertical 9:16.";
+
+const S = [
+ {a:0,b:3.2,title:"Insufficient balance",tag:"Hook 1",
+  vp:"[KAMA] stands on a Manila side street at dusk: muted peach and lilac sky, pastel apartment blocks, tangled electric wires. He taps his phone confidently; the screen flashes red 'INSUFFICIENT BALANCE ₱0.00'. His huge eyes shrink to tiny dots, a sweat drop pops, and the oversized scythe slips from his hand and clangs on the pavement. Comedic snap timing.",
+  act:"Kampanteng nagta-tap sa phone. Pula ang screen. Lumiit ang mata na parang tuldok, may pawis, nalaglag ang scythe.",
+  dlg:"On-screen text: \"POV: Si Kamatayan, naubusan ng load 💀\"<br>Kama: \"HA?! Insufficient balance?!\"",
+  sfx:"Tap-tap ng phone, error buzz, malakas na metal na KLANG. Pumasok ang bouncy lo-fi / budots-style beat sa mismong clang.",
+  tr:"Hard cut sa clang (beat drop).",
+  caps:[[0.0,""],[2.2,"<b>Kama:</b> HA?! Insufficient balance?!"]]},
+ {a:3.2,b:7.2,title:"Bayad po",tag:"",
+  vp:"A pastel mint-and-pink jeepney with a 'QUIAPO' signboard pulls up beside [KAMA] on the same dusk street. The driver's arm reaches out palm-up for fare. Kama pats his robe pockets and three little moths flutter out of the empty pocket. The jeepney drives off leaving him in a puff of exhaust smoke.",
+  act:"Huminto ang jeep, humingi ng bayad. Kinapa ni Kama ang bulsa, gamu-gamo ang lumabas. Ipinakita ang phone, umiling si kuya, umalis ang jeep.",
+  dlg:"Driver: \"Bayad po!\"<br>Kama: \"Kuya, pwede pa-GCash?\"<br>Driver: \"Offline ka boss. Baba.\"",
+  sfx:"Beep-beep ng jeep, diesel rumble, flutter ng gamu-gamo, sad trombone na \"wah-wah\" pag-alis.",
+  tr:"Whip pan gamit ang usok ng tambutso bilang wipe.",
+  caps:[[0,""],[0.9,"<b>Driver:</b> Bayad po!"],[1.9,"<b>Kama:</b> Kuya, pwede pa-GCash?"],[2.8,"<b>Driver:</b> Offline ka boss. Baba."]]},
+ {a:7.2,b:10.4,title:"Ang listahan",tag:"",
+  vp:"A long parchment scroll unrolls in front of [KAMA] reading 'NEXT SOUL: Lola Nena, 87 · Antipolo · 8:00 PM'. Kama's eyes go tiny, face drains. He sighs and starts trudging off with tiny steps, robe dragging; a map pin bubble above him says '6 hrs walking'.",
+  act:"Bumukas ang scroll ng susunod na susunduin. Gulat. Malungkot na naglakad palabas ng frame.",
+  dlg:"Kama: \"ANTIPOLO?! Lalakarin ko 'to?!\"<br>Kama (flat): \"Six hours walking. Ayos.\"",
+  sfx:"Tunog ng papel na binubuksan, dramatic \"dun-dun-DUN\" sting, mabagal na yabag na sakto sa beat.",
+  tr:"Lumabas siya sa kanan ng frame, cut diretso sa phone screen.",
+  caps:[[0,""],[0.8,"<b>Kama:</b> ANTIPOLO?! Lalakarin ko 'to?!"],[2.0,"<b>Kama:</b> Six hours walking. Ayos."]]},
+ {a:10.4,b:14,title:"Seen lang",tag:"",
+  vp:"Full-screen pastel-blue phone chat UI. Contact name 'Tikbalang (pinsan)'. [KAMA]'s message bubble: 'lods pautang 50 🙏 bayaran kita sa katapusan'. Under it, 'Seen 7:42 PM' fades in. Small inset of Kama's face with one eye twitching.",
+  act:"Nag-type at nag-send ng utang message. Naghintay. Seen lang. Kumikibot ang mata.",
+  dlg:"Kama: \"Seen lang? Kahit si Kamatayan, sineseen.\"",
+  sfx:"Keyboard taps, message whoosh, isang beat ng katahimikan, isang kuliglig.",
+  tr:"Biglang nawala ang music, mabagal na crossfade papunta sa ulan.",
+  caps:[[0,""],[2.0,"<b>Kama:</b> Seen lang? Kahit si Kamatayan, sineseen."]]},
+ {a:14,b:20,title:"Katapusan",tag:"Hook 2",
+  vp:"Night, light rain. [KAMA] sits alone in a small roadside waiting shed under a flickering streetlight, scythe leaning on the bench. Muted blue-grey palette, quiet and cinematic. Slow push-in on his huge glossy half-lidded eyes; tears well up and one rolls down.",
+  act:"Nakaupo mag-isa, nakatingin sa ulan. Bumagsak ang mata, unti-unting tumulo ang luha. Mabagal na zoom sa mukha.",
+  dlg:"Kama (mahina, seryoso): \"Lahat sila, takot sa'kin...\"<br>\"Pero ako? Takot ako sa katapusan ng buwan.\"<br>\"Pagod na rin pala maging katapusan.\"",
+  sfx:"Ambience ng ulan, malungkot na piano (4 notes), buzz ng streetlight. Walang beat.",
+  tr:"Notification \"ding\" ang pumutol sa drama, hard cut.",
+  caps:[[0,""],[0.6,"Lahat sila, takot sa'kin..."],[2.4,"Pero ako? Takot ako sa katapusan ng buwan."],[4.3,"Pagod na rin pala maging katapusan."]]},
+ {a:20,b:23.6,title:"Ayuda ni Lola",tag:"",
+  vp:"[KAMA]'s phone lights up: 'Natanggap mo ang ₱20.00 mula kay LOLA NENA: pamasahe mo apo, next year ka na pumunta ha 😘'. Kama's eyes turn huge and sparkly with happy tears, the rain stops, warm light spills in.",
+  act:"Umilaw ang phone. Kumislap ang mata. Tuwang-tuwa, tapos napaisip sa \"next year\".",
+  dlg:"Kama: \"LOLA?! 🥹\"<br>Kama: \"Salamat po! ...teka, next year?\"",
+  sfx:"Notification ding, angelic \"aaah\" choir meme sound, bumalik ang beat.",
+  tr:"Smash cut pabalik sa kalye, parehong framing ng Scene 1.",
+  caps:[[0,""],[1.0,"<b>Kama:</b> LOLA?! 🥹"],[2.2,"<b>Kama:</b> Salamat po! ...teka, next year?"]]},
+ {a:23.6,b:27,title:"Ubos agad",tag:"Hook 3 · Loop",
+  vp:"Same dusk street framing as Scene 1. [KAMA] taps 'Buy Load ₱20'. 'Success!' then the balance shows '₱0.00'. His smile freezes. He raises the phone to pay again in the exact pose of Scene 1's first frame.",
+  act:"Nag-load ng ₱20, success, pero ₱0.00 agad. Na-freeze ang ngiti. Nag-tap ulit sa eksaktong pose ng simula.",
+  dlg:"Kama: \"Ubos agad?! Wala man lang sukli?!\"<br>Kama (bulong): \"...isa pang try.\"",
+  sfx:"Success chime, tapos ang parehong tap-tap ng Scene 1 na papasok sa error buzz ng loop.",
+  tr:"Walang transition. Ang huling frame ay ang unang frame. Loop.",
+  caps:[[0,""],[1.2,"<b>Kama:</b> Ubos agad?! Wala man lang sukli?!"],[2.4,"<b>Kama:</b> ...isa pang try."]]}
+];
+const T = 27;
+
+const $ = id => document.getElementById(id);
+const fmt = s => "0:" + String(Math.floor(s)).padStart(2,"0");
+$("lockT").textContent = LOCK;
+$("scenes").innerHTML = S.map((s,i)=>`
+ <div class="scene" id="sc${i}">
+  <div class="sh"><span>Scene ${i+1}</span><h3>${s.title}</h3>${s.tag?`<em class="tag">${s.tag}</em>`:""}<span class="note">${fmt(s.a)}–${fmt(s.b)}</span></div>
+  <div class="row"><b>Visual prompt</b><div><div class="prompt" id="vp${i}">${LOCK} ${s.vp}</div><button class="copy" data-copy="vp${i}">Copy prompt</button></div></div>
+  <div class="row"><b>Character action</b><div>${s.act}</div></div>
+  <div class="row"><b>Dialogue / VO</b><div>${s.dlg}</div></div>
+  <div class="row"><b>SFX & music</b><div>${s.sfx}</div></div>
+  <div class="row"><b>Transition</b><div>${s.tr}</div></div>
+ </div>`).join("");
+$("chips").innerHTML = S.map((s,i)=>`<button data-i="${i}">${i+1}. ${s.title}</button>`).join("");
+
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-copy]");
+  if(!b) return;
+  navigator.clipboard.writeText($(b.dataset.copy).textContent).then(()=>{b.textContent="Copied!";setTimeout(()=>b.textContent=b.dataset.copy.startsWith("vp")?"Copy prompt":"Copy",1200)}).catch(()=>{b.textContent="Select & copy"});
+});
+
+// rain lines
+$("rain").innerHTML = Array.from({length:70},(_,i)=>{const x=(i*53)%380-10, y=(i*97)%720-80;return `<path d="M${x} ${y} l-6 22"/>`}).join("");
+
+// helpers
+const cl = v => Math.max(0,Math.min(1,v));
+const sg = (t,a,b) => cl((t-a)/(b-a));
+const ez = v => v<.5?2*v*v:1-((-2*v+2)**2)/2;
+const L = (a,b,v) => a+(b-a)*v;
+const M = {
+  neutral:"M-7 22 Q0 26 7 22", flat:"M-7 23 L7 23", o:"M-5 23 a5 6 0 1 0 10 0 a5 6 0 1 0 -10 0",
+  sad:"M-8 26 Q0 19 8 26", happy:"M-10 19 Q0 32 10 19 Z", smug:"M-7 22 Q2 27 9 19", wobble:"M-9 24 q3 -3 6 0 q3 3 6 0 q3 -3 6 0"
+};
+
+function phone(o){
+  const body = $("pBody");
+  $("pTitle").textContent = o.title;
+  ["pHead","pHead2"].forEach(id=>$(id).setAttribute("fill",o.hc||"#4b7bd8"));
+  body.innerHTML = o.html;
+}
+const PH = {
+  err:{title:"eWallet · Pay",hc:"#d9495f",html:`<text x="180" y="190" font-size="13" fill="#6b5d72">Pamasahe (Jeep)</text><text x="180" y="222" font-size="30" font-weight="700" fill="#2b2233">₱13.00</text><rect x="114" y="250" width="132" height="62" rx="12" fill="#ffe1e6" stroke="#d9495f" stroke-width="3"/><text x="180" y="276" font-size="13" font-weight="700" fill="#d9495f">INSUFFICIENT</text><text x="180" y="296" font-size="13" font-weight="700" fill="#d9495f">BALANCE</text><text x="180" y="345" font-size="13" fill="#6b5d72">Balance: ₱0.00</text>`},
+  pay:{title:"eWallet · Pay",html:`<text x="180" y="190" font-size="13" fill="#6b5d72">Pamasahe (Jeep)</text><text x="180" y="222" font-size="30" font-weight="700" fill="#2b2233">₱13.00</text><rect x="114" y="258" width="132" height="44" rx="22" fill="#4b7bd8"/><text x="180" y="286" font-size="16" font-weight="700" fill="#fff">PAY</text>`},
+  chat0:{title:"Tikbalang (pinsan)",hc:"#7b8fd8",html:`<rect x="128" y="160" width="122" height="62" rx="12" fill="#4b7bd8"/><text x="189" y="182" font-size="11" fill="#fff">lods pautang 50 🙏</text><text x="189" y="198" font-size="11" fill="#fff">bayaran kita sa</text><text x="189" y="213" font-size="11" fill="#fff">katapusan</text>`},
+  chat1:{title:"Tikbalang (pinsan)",hc:"#7b8fd8",html:`<rect x="128" y="160" width="122" height="62" rx="12" fill="#4b7bd8"/><text x="189" y="182" font-size="11" fill="#fff">lods pautang 50 🙏</text><text x="189" y="198" font-size="11" fill="#fff">bayaran kita sa</text><text x="189" y="213" font-size="11" fill="#fff">katapusan</text><text x="244" y="238" text-anchor="end" font-size="11" font-weight="700" fill="#6b5d72">Seen 7:42 PM</text><text x="180" y="340" font-size="12" fill="#9a8fa0">Tikbalang is not typing...</text>`},
+  recv:{title:"eWallet",hc:"#3fae7f",html:`<text x="180" y="178" font-size="12" fill="#6b5d72">Natanggap mo ang</text><text x="180" y="214" font-size="34" font-weight="700" fill="#3fae7f">₱20.00</text><text x="180" y="238" font-size="12" fill="#6b5d72">mula kay LOLA NENA</text><rect x="110" y="254" width="140" height="74" rx="12" fill="#fff" stroke="#c9d6ee" stroke-width="2"/><text x="180" y="276" font-size="11" fill="#2b2233">pamasahe mo apo.</text><text x="180" y="294" font-size="11" fill="#2b2233">next year ka na</text><text x="180" y="312" font-size="11" fill="#2b2233">pumunta ha 😘</text>`},
+  load:{title:"Buy Load",hc:"#4b7bd8",html:`<text x="180" y="190" font-size="13" fill="#6b5d72">Regular Load</text><text x="180" y="226" font-size="34" font-weight="700" fill="#2b2233">₱20</text><rect x="114" y="252" width="132" height="44" rx="22" fill="#3fae7f"/><text x="180" y="280" font-size="16" font-weight="700" fill="#fff">SUCCESS!</text>`},
+  zero:{title:"eWallet",hc:"#4b7bd8",html:`<text x="180" y="190" font-size="13" fill="#6b5d72">Available balance</text><text x="180" y="236" font-size="40" font-weight="700" fill="#d9495f">₱0.00</text><text x="180" y="276" font-size="12" fill="#6b5d72">Regular Load ₱20 ......... -₱20</text><text x="180" y="300" font-size="12" fill="#6b5d72">Sukli ......................... wala</text>`}
+};
+let curPh = "";
+function setPhone(k, v){ // v = 0..1 visibility
+  const p = $("phone");
+  if(k && k!==curPh){ phone(PH[k]); curPh=k; }
+  p.setAttribute("opacity", v);
+  const sm=curPh==="recv"; p.setAttribute("transform", `translate(${sm?36:0} ${L(60,0,ez(v))+(sm?-6:0)}) scale(${sm?.8:1})`);
+}
+
+const kama=$("kama"), scy=$("scy"), cam=$("cam");
+const pcs=[...document.querySelectorAll(".pc")], hls=[...document.querySelectorAll(".hl")], lids=[...document.querySelectorAll(".lid")], pups=[...document.querySelectorAll(".pup")];
+
+function render(t){
+  // defaults
+  let st={bg:"street",kx:180,ky:560,ks:1,fl:1,pr:6.5,px:0,py:0,lid:0,mo:"neutral",sw:0,te:0,sp:0,ph:null,pv:0,
+    scy:"hold",sr:0,jx:500,drv:0,drvT:"Bayad po!",smoke:0,mo2:0,scr:0,scrT:0,pin:0,rain:0,cs:1,pov:0,sfx:0,sfxT:"",bob:0,hand:1,hs:"#9fc3f5"};
+  const i = S.findIndex(s=>t>=s.a&&t<s.b), s=S[i], lt=t-s.a;
+  if(i===0){
+    st.pov=1; st.py=3; st.bob=Math.sin(lt*16)*1.2*(lt<1?1:0);
+    st.pv=sg(lt,.5,.8); st.ph=lt<.95?"pay":"err";
+    if(lt>.95) st.hs="#f39aa8";
+    if(lt>1.2){st.pr=2.4;st.mo="o";st.sw=1;st.py=0}
+    st.sr = ez(sg(lt,1.7,1.95));
+    if(lt>1.9&&lt<2.7){st.sfx=1;st.sfxT="KLANG!"}
+    if(lt>2.9) st.pv=1-sg(lt,2.9,3.2);
+  }
+  if(i===1){
+    st.kx=120; st.sr=1-ez(sg(lt,0,.35));
+    st.jx = lt<3.3 ? L(420,60,ez(sg(lt,0,.8))) : L(60,-420,ez(sg(lt,3.3,4)));
+    st.drv = lt>.8&&lt<1.8?1:(lt>2.7&&lt<3.4?1:0); st.drvT = lt>2.5?"Baba.":"Bayad po!";
+    st.px=4; st.lid=.2;
+    if(lt>1.1&&lt<1.9){st.mo="flat";st.bob=Math.sin(lt*30)*2;st.hand=0}
+    st.mo2 = lt>1.2&&lt<2.6?sg(lt,1.2,2.6):0;
+    if(lt>1.9&&lt<2.8){st.mo="smug";st.lid=0}
+    if(lt>2.8){st.mo="o";st.pr=3;st.lid=0}
+    if(lt>3.3){st.smoke=1-sg(lt,3.4,4);st.px=-4;st.mo="wobble";st.pr=5;st.te=.6}
+    if(lt>3.2&&lt<3.9){st.sfx=1;st.sfxT="wah-wah"}
+  }
+  if(i===2){
+    st.scr=1; const u=ez(sg(lt,0,.5)); st.scrT=sg(lt,.4,.6); st.scrH=u*150; st.hand=0;
+    st.ky=600; st.pr=lt>.6?2.4:6.5; st.mo=lt>.6?"o":"neutral"; st.sw=lt>.6?1:0; st.py=-4;
+    if(lt>1.8){st.scr=1-sg(lt,1.8,2.1);st.pr=5;st.mo="flat";st.lid=.45;st.sw=0;st.py=2;
+      const w=sg(lt,2.0,3.2); st.kx=L(180,430,w); st.ky=600-Math.abs(Math.sin(lt*10))*8; st.pin=sg(lt,1.9,2.1); st.sr=0}
+    if(lt>.6&&lt<1.6){st.sfx=1;st.sfxT="dun-dun-DUN"}
+  }
+  if(i===3){
+    st.pv=sg(lt,0,.25); st.ph=lt<1.4?"chat0":"chat1";
+    st.kx=180; st.ky=640; st.ks=.9; st.lid=lt>1.6?.35+Math.max(0,Math.sin(lt*40))*.25:0; st.mo=lt>1.6?"flat":"neutral"; st.py=-5; st.px=lt>1.6?-3:0;
+    if(lt>1.6&&lt<2.4){st.sfx=1;st.sfxT="kri-kri"}
+  }
+  if(i===4){
+    st.bg="shed"; st.rain=sg(lt,0,.5); st.kx=180; st.ky=500; st.scy="bench"; st.hand=0;
+    st.cs=L(1,1.55,ez(sg(lt,.3,5.6))); st.lid=.45; st.mo="sad"; st.px=-2; st.py=2;
+    st.te=sg(lt,2.6,3.4); hls.forEach(h=>h.setAttribute("r",3.2));
+  }
+  if(i===5){
+    st.bg="shed"; st.rain=1-sg(lt,1,1.6); st.kx=180; st.ky=500; st.scy="bench";
+    st.cs=L(1.55,1,ez(sg(lt,0,.6))); st.pv=sg(lt,.15,.4); st.ph="recv"; st.hs="#bdf0d6";
+    st.pr=lt>.5?7.5:6.5; st.sp=lt>.5?1:0; st.mo=lt>.5?"happy":"sad"; st.te=lt<.5?1:.5;
+    if(lt>2.2){st.mo="o";st.sp=0;st.pr=4;st.px=3;st.py=-2}
+    if(lt>3.2) st.pv=1-sg(lt,3.2,3.6);
+    if(lt>.2&&lt<1){st.sfx=1;st.sfxT="DING!"}
+  }
+  if(i===6){
+    st.py=3; st.pv=sg(lt,.1,.35)*(1-sg(lt,2.3,2.6)); st.ph=lt<1.0?"load":"zero";
+    st.mo=lt<1.0?"happy":"flat"; st.pr=lt<1?6.5:3; st.lid=lt>1.0&&lt<2.3?.3:0;
+    st.bob = lt>2.4?Math.sin(lt*16)*1.2:0;
+    if(lt>2.4){st.mo="neutral";st.pr=6.5;st.lid=0}
+  }
+  if(i!==4) hls.forEach(h=>h.setAttribute("r",2.2));
+
+  // apply
+  $("street").setAttribute("opacity",st.bg==="street"?1:0);
+  $("shed").setAttribute("opacity",st.bg==="shed"?1:0);
+  $("bench").setAttribute("opacity",st.bg==="shed"?1:0);
+  $("rainW").setAttribute("opacity",st.rain);
+  const cx=180, cy=st.ky-120;
+  cam.setAttribute("transform",`translate(${cx} ${cy}) scale(${st.cs}) translate(${-cx} ${-cy})`);
+  kama.setAttribute("transform",`translate(${st.kx} ${st.ky+st.bob}) scale(${st.ks*st.fl} ${st.ks})`);
+  // scythe
+  if(st.scy==="bench") scy.setAttribute("transform",`translate(${st.kx+88} ${st.ky}) rotate(14)`);
+  else { const r=st.sr; scy.setAttribute("transform",`translate(${st.kx-56+r*-30} ${st.ky-6+r*6}) rotate(${-8-r*82})`); }
+  scy.setAttribute("opacity", i===2&&lt>2? 0 : 1);
+  pcs.forEach(c=>c.setAttribute("r",st.pr));
+  pups.forEach(p=>p.setAttribute("transform",`translate(${st.px} ${st.py})`));
+  lids.forEach(l=>l.setAttribute("height",st.lid*28));
+  $("mouth").setAttribute("d",M[st.mo]);
+  $("mouth").setAttribute("fill",st.mo==="happy"||st.mo==="o"?"#c9506b":"none");
+  $("sweat").setAttribute("opacity",st.sw);
+  $("tears").setAttribute("opacity",st.te?1:0);
+  document.querySelectorAll(".tr").forEach((d,k)=>d.setAttribute("transform",`translate(0 ${st.te*((t*14+k*5)%12)}) scale(${0.6+st.te*.5})`));
+  $("spark").setAttribute("opacity",st.sp);
+  $("hand").setAttribute("opacity",st.hand); $("hscr").setAttribute("fill",st.hs);
+  $("jeep").setAttribute("transform",`translate(${st.jx} 0)`);
+  $("drv").setAttribute("opacity",st.drv); $("drvT").textContent=st.drvT;
+  $("smoke").setAttribute("opacity",st.smoke); $("smoke").setAttribute("transform",`translate(${-(1-st.smoke)*60} 0) scale(${1+(1-st.smoke)})`);
+  $("moths").setAttribute("opacity",st.mo2>0&&st.mo2<1?1:0);
+  document.querySelectorAll(".m").forEach((m,k)=>m.setAttribute("transform",`translate(${st.kx+10+k*14+Math.sin(t*12+k)*10} ${st.ky-60-st.mo2*(160+k*40)}) scale(${Math.abs(Math.sin(t*25+k))*.6+.5} 1)`));
+  $("scroll").setAttribute("opacity",st.scr);
+  $("scrP").setAttribute("height",st.scrH||0); $("scrT").setAttribute("opacity",st.scrT);
+  $("pin").setAttribute("opacity",st.pin); $("pin").setAttribute("transform",`translate(${st.kx-75} ${st.ky-235})`);
+  setPhone(st.ph, st.pv);
+  $("pov").style.opacity=st.pov; $("pov").style.transform=`scale(${st.pov?1:.9})`;
+  const sx=$("sfx"); sx.style.opacity=st.sfx; sx.textContent=st.sfxT;
+  sx.style.left = i===3?"58%":(i===5?"55%":"8%"); sx.style.top= i===0?"60%":(i===3?"66%":(i===5?"72%":"58%"));
+  sx.style.fontSize = st.sfxT.length>7?"30px":"44px";
+  // caption
+  let c=""; for(const [ct,tx] of s.caps) if(lt>=ct) c=tx;
+  $("cap").innerHTML=c;
+  // ui
+  $("barI").style.width=(t/T*100)+"%";
+  if(render.si!==i){ document.querySelectorAll(".scene.cur").forEach(e=>e.classList.remove("cur")); $("sc"+i)?.classList.add("cur"); document.querySelectorAll("#chips button").forEach((b,k)=>b.classList.toggle("on",k===i)); render.si=i; }
+}
+
+// ---- tiny synth SFX ----
+let ac=null, sound=false;
+function env(g,v,d,w){g.gain.setValueAtTime(v,w);g.gain.exponentialRampToValueAtTime(.0001,w+d)}
+function tone(f,d,type="sine",v=.12,dl=0,f2){ if(!ac) return; const w=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.setValueAtTime(f,w); if(f2)o.frequency.exponentialRampToValueAtTime(f2,w+d); env(g,v,d,w); o.connect(g).connect(ac.destination); o.start(w); o.stop(w+d+.05) }
+function noise(d,v=.2,fq=1200,dl=0){ if(!ac) return; const w=ac.currentTime+dl,b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),a=b.getChannelData(0); for(let k=0;k<a.length;k++)a[k]=Math.random()*2-1; const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(); s.buffer=b;f.type="bandpass";f.frequency.value=fq; env(g,v,d,w); s.connect(f).connect(g).connect(ac.destination); s.start(w) }
+const FX={
+  tap:()=>{tone(1800,.04,"square",.05);tone(1800,.04,"square",.05,.15);tone(1800,.04,"square",.05,.3)},
+  err:()=>{tone(300,.12,"square",.08);tone(220,.25,"square",.08,.14)},
+  clang:()=>{noise(.25,.35,3000);tone(1250,.9,"triangle",.18);tone(1870,.7,"sine",.1);tone(90,.3,"sine",.3)},
+  beat:()=>{for(let k=0;k<4;k++){tone(70,.18,"sine",.35,k*.5,40);noise(.05,.12,6000,k*.5+.25)}},
+  horn:()=>{tone(410,.18,"square",.07);tone(520,.18,"square",.07);tone(410,.3,"square",.07,.25);tone(520,.3,"square",.07,.25)},
+  flutter:()=>{for(let k=0;k<8;k++)noise(.04,.08,2500,k*.07)},
+  wah:()=>{tone(330,.35,"sawtooth",.07,0,300);tone(300,.7,"sawtooth",.07,.38,190)},
+  dun:()=>{tone(110,.3,"sawtooth",.1);tone(104,.3,"sawtooth",.1,.32);tone(92,.9,"sawtooth",.12,.64)},
+  steps:()=>{for(let k=0;k<4;k++)tone(140,.08,"sine",.2,k*.35)},
+  send:()=>{noise(.2,.1,1800);tone(600,.2,"sine",.06,0,1200)},
+  cricket:()=>{for(let k=0;k<3;k++)tone(4200,.05,"sine",.04,k*.09)},
+  rain:()=>{noise(5.8,.05,900)},
+  piano:()=>{[523,440,392,349].forEach((f,k)=>{tone(f,1.4,"triangle",.1,k*1.2);tone(f/2,1.4,"sine",.06,k*1.2)})},
+  ding:()=>{tone(1320,.25,"sine",.15);tone(1760,.6,"sine",.15,.12)},
+  choir:()=>{[392,494,587].forEach(f=>{tone(f,1.4,"sine",.06);tone(f*1.005,1.4,"triangle",.03)})},
+  success:()=>{tone(784,.12,"sine",.1);tone(1047,.3,"sine",.1,.1)},
+  sad:()=>{tone(250,.4,"triangle",.06,0,180)}
+};
+const CUES=[[.1,"tap"],[.95,"err"],[1.9,"clang"],[1.9,"beat"],[3.4,"horn"],[4.4,"flutter"],[6.4,"wah"],[7.3,"flutter"],[7.9,"dun"],[9.2,"steps"],[10.6,"tap"],[11.0,"send"],[12.2,"cricket"],[14,"rain"],[14.5,"piano"],[20.2,"ding"],[20.7,"choir"],[21.4,"beat"],[23.8,"success"],[24.6,"sad"],[26.0,"tap"]];
+
+// ---- loop ----
+let t=0, last=performance.now(), playing=!matchMedia("(prefers-reduced-motion: reduce)").matches, prevT=0;
+function setPlay(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").classList.toggle("on",p)}
+setPlay(playing);
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000); last=now;
+  if(playing){
+    let nt=t+dt;
+    if(sound) for(const [ct,n] of CUES){ if((nt<T&&ct>t&&ct<=nt)||(nt>=T&&(ct>t||ct<=nt-T))) FX[n]() }
+    t = nt%T;
+  }
+  render(t);
+  requestAnimationFrame(frame);
+}
+function seek(v){t=Math.max(0,Math.min(T-.001,v));render(t)}
+$("play").addEventListener("click",()=>setPlay(!playing));
+$("rs").addEventListener("click",()=>{seek(0);setPlay(true)});
+$("snd").addEventListener("click",()=>{
+  try{ if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)(); ac.resume(); sound=!sound; }catch(e){sound=false}
+  $("snd").textContent="Sound: "+(sound?"on":"off"); $("snd").classList.toggle("on",sound);
+});
+$("bar").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();seek((e.clientX-r.left)/r.width*T)});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){seek(S[+b.dataset.i].a+.01);setPlay(true)}});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();setPlay(!playing)}});
+render(0);
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

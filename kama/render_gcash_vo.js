@@ -1,5 +1,5 @@
 // Renders the GCash episode with the recorded voice lines (vo/line1..14.wav).
-// The animation pauses (holds) at chosen points so every line plays at natural speed.
+// No background music. The animation pauses (holds) at chosen points so every line plays at natural speed.
 // Usage: node render_gcash_vo.js <workdir>   -> kama_gcash_final.mp4
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -67,17 +67,11 @@ fs.writeFileSync(page_path, html);
   const sfx = path.join(work, 'sfx.wav');
   fs.writeFileSync(sfx, Buffer.concat([hdr, pcm]));
 
-  // Mix: SFX + music (on at the KLANG, off for the rain scene, back after the DING, ducked under voice) + 14 voice lines.
-  const m1s = fwd(1.9), m1e = fwd(14), m2s = fwd(21.4);
-  const args = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.png'), '-i', sfx, '-i', here('music_beat.wav')];
-  let fc = `[1:a]aformat=channel_layouts=stereo[s];`
-    + `[2:a]atrim=0:${(m1e - m1s).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${(m1e - m1s - .2).toFixed(3)}:d=0.2,adelay=${Math.round(m1s * 1000)}:all=1[m1];`
-    + `[2:a]atrim=${(m1e - m1s).toFixed(3)}:${(m1e - m1s + T - m2s).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.05,afade=t=out:st=${(T - m2s - .4).toFixed(3)}:d=0.4,adelay=${Math.round(m2s * 1000)}:all=1[m2];`
-    + `[m1][m2]amix=inputs=2:normalize=0,volume=0.42[mus];`;
-  LINES.forEach(([n, c], k) => { args.push('-i', here(`vo/line${n}.wav`)); fc += `[${k + 3}:a]adelay=${Math.round(fwd(c) * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
-  fc += LINES.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${LINES.length}:normalize=0,asplit=2[vox][key];`
-    + `[mus][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[duck];`
-    + `[s][duck][vox]amix=inputs=3:normalize=0:duration=first,alimiter=limit=0.95[a]`;
+  // Mix: SFX + 14 voice lines (no background music).
+  const args = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.png'), '-i', sfx];
+  let fc = `[1:a]aformat=channel_layouts=stereo[s];`;
+  LINES.forEach(([n, c], k) => { args.push('-i', here(`vo/line${n}.wav`)); fc += `[${k + 2}:a]adelay=${Math.round(fwd(c) * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
+  fc += `[s]` + LINES.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${LINES.length + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]`;
   args.push('-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', here('kama_gcash_final.mp4'));
   execFileSync('ffmpeg', args);

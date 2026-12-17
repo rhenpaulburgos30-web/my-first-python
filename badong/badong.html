@@ -1,0 +1,361 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#000}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "Yung sahod mo, dumaan lang" — Badong 2D animation. render(t) draws the frame at t seconds.
+const W = 1080, H = 1920, T = 61;
+const c = document.getElementById('c'), x = c.getContext('2d');
+const OUT = '#2b2233', LW = 9, SKIN = '#e8b98f', HAIR = '#2b2233', POLO = '#7fb3e6', PANTS = '#4a4f6b', INK = '#1a1220';
+const F = '"Fredoka", "Noto Color Emoji", sans-serif';
+
+// Voice lines: [start time, caption]. Line 1 is shown as the hook box instead of a caption.
+const LINES = [
+  [0.3, null, 4.68],
+  [6.3, 'Ayan na siyaaaa! Ang pinaghirapan ko ng 15 days! Night shift, kape, at luha. SULIT!', 8.95],
+  [19.0, "Treat yourself, 'di ba? Minsan lang 'to.", 2.39],
+  [28.0, 'Teka lang, teka lang! Kakapasok lang niyaaan!', 3.10],
+  [33.2, 'Ay oo nga pala... wala pala akong savings. Ako pala yung savings.', 4.80],
+  [39.8, 'Hindi ka broke. Hindi ka lang naturuan mag-budget.', 3.21],
+  [43.6, 'Hindi mo kasalanan na maliit ang sahod mo, pero responsibilidad mo na alamin kung saan ito napupunta.', 5.97],
+  [55.8, "...Isa lang. Last na talaga 'to.", 1.48],
+];
+const SCENES = [0, 5.3, 15.8, 23.8, 31.8, 38.8, 50.4, 61];
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOut = p => 1 - Math.pow(1 - p, 3);
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const backOut = p => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const pop = (t, a, d = .3) => backOut(seg(t, a, a + d));
+
+function shape(fill, lw = LW) {
+  if (fill) { x.fillStyle = fill; x.fill(); }
+  if (lw) { x.lineWidth = lw; x.strokeStyle = OUT; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(); }
+}
+function ell(cx, cy, rx, ry, fill, lw = LW, rot = 0) { x.beginPath(); x.ellipse(cx, cy, Math.max(rx, .1), Math.max(ry, .1), rot, 0, Math.PI * 2); shape(fill, lw); }
+function rr(x0, y0, w, h, r, fill, lw = LW) { x.beginPath(); x.roundRect(x0, y0, w, h, r); shape(fill, lw); }
+function line(pts, lw = LW, col = OUT) { x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.lineWidth = lw; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(); }
+function text(s, tx, ty, size, fill, lw = 0, align = 'center', weight = 700) {
+  x.font = `${weight} ${size}px ${F}`; x.textAlign = align; x.textBaseline = 'middle';
+  if (lw) { x.lineWidth = lw; x.strokeStyle = OUT; x.lineJoin = 'round'; x.strokeText(s, tx, ty); }
+  x.fillStyle = fill; x.fillText(s, tx, ty);
+}
+function wrap(s, size, maxW) {
+  x.font = `700 ${size}px ${F}`; const out = []; let cur = '';
+  for (const w of s.split(' ')) { const tr = cur ? cur + ' ' + w : w; if (x.measureText(tr).width > maxW && cur) { out.push(cur); cur = w; } else cur = tr; }
+  if (cur) out.push(cur); return out;
+}
+function camera(cx = 540, cy = 960, z = 1, sx = 0, sy = 0) { x.setTransform(z, 0, 0, z, W / 2 - cx * z + sx, H / 2 - cy * z + sy); }
+function screen() { x.setTransform(1, 0, 0, 1, 0, 0); }
+function bg(col) { x.fillStyle = col; x.fillRect(-3000, -3000, 9000, 9000); }
+function star(sx, sy, r, fill = '#fff7c2', lw = 5) {
+  x.beginPath(); for (let i = 0; i < 8; i++) { const rad = i % 2 ? r * .32 : r, a = i * Math.PI / 4 - Math.PI / 2; i ? x.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad) : x.moveTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); }
+  x.closePath(); shape(fill, lw);
+}
+function rays(cx, cy, t, col, n = 16, r = 1400) {
+  x.save(); x.translate(cx, cy); x.rotate(t * .25); x.fillStyle = col;
+  for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n; x.beginPath(); x.moveTo(0, 0); x.lineTo(Math.cos(a) * r, Math.sin(a) * r); x.lineTo(Math.cos(a + Math.PI / n) * r, Math.sin(a + Math.PI / n) * r); x.fill(); }
+  x.restore();
+}
+function card(cx, cy, w, h, sc, draw, rot = 0) { // popped-in card centered at cx,cy
+  if (sc <= 0) return; x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(sc, sc); draw(w, h); x.restore();
+}
+function phoneUI(cx, cy, sc, title, head, body) {
+  card(cx, cy, 0, 0, sc, () => {
+    rr(-230, -330, 460, 660, 54, '#2b2233');
+    rr(-206, -300, 412, 600, 32, '#f4f6ff', 0);
+    x.save(); x.beginPath(); x.roundRect(-206, -300, 412, 600, 32); x.clip(); x.fillStyle = head; x.fillRect(-206, -300, 412, 110); x.restore();
+    text(title, 0, -246, 44, '#fff');
+    body();
+  });
+}
+
+// ---------- Badong ----------
+// o: {cx, fy, s, t, eyes, look:[x,y], brows, mouth, lh, rh, phone, legs, headband, sweat, sparkle, bob, shake, turn}
+function badong(o) {
+  const t = o.t || 0;
+  x.save(); x.translate(o.cx + (o.shake ? Math.sin(t * 70) * o.shake : 0), o.fy); x.scale(o.s, o.s);
+  if (o.legs === 'sit') { rr(-130, -20, 110, 210, 30, PANTS); rr(20, -20, 110, 210, 30, PANTS); ell(-75, 195, 70, 30, '#2b2233', 7); ell(75, 195, 70, 30, '#2b2233', 7); }
+  if (o.legs === 'floor') { ell(0, 0, 260, 70, PANTS); ell(-150, 20, 80, 40, '#2b2233', 7); ell(150, 20, 80, 40, '#2b2233', 7); }
+  // torso
+  x.beginPath(); x.moveTo(-175, 20); x.lineTo(-150, -200); x.quadraticCurveTo(-140, -265, -70, -270); x.lineTo(70, -270); x.quadraticCurveTo(140, -265, 150, -200); x.lineTo(175, 20); x.closePath(); shape(POLO);
+  rr(-38, -305, 76, 60, 14, SKIN, 7);
+  x.beginPath(); x.moveTo(-70, -270); x.lineTo(0, -228); x.lineTo(-20, -290); x.closePath(); shape('#fff', 6);
+  x.beginPath(); x.moveTo(70, -270); x.lineTo(0, -228); x.lineTo(20, -290); x.closePath(); shape('#fff', 6);
+  line([-28, -240, 0, -130], 6, '#e8577a'); line([28, -240, 0, -130], 6, '#e8577a');
+  rr(-38, -140, 76, 96, 10, '#fff', 6); rr(-24, -124, 30, 34, 4, '#bcd3f0', 4); line([-20, -74, 22, -74], 5); line([-20, -60, 12, -60], 5);
+  // headset around neck
+  x.beginPath(); x.arc(0, -300, 120, .25 * Math.PI, .75 * Math.PI); x.lineWidth = 16; x.strokeStyle = '#3a3147'; x.stroke();
+  ell(-118, -300, 26, 34, '#3a3147', 6); ell(118, -300, 26, 34, '#3a3147', 6);
+  // head
+  const hx = (o.turn || 0) * 30, hy = -470 + (o.bob || 0);
+  x.save(); x.translate(hx, hy);
+  ell(-172, 10, 26, 36, SKIN); ell(172, 10, 26, 36, SKIN);
+  ell(0, 0, 178, 168, SKIN);
+  x.beginPath(); x.moveTo(-182, 10); x.quadraticCurveTo(-196, -190, 0, -195); x.quadraticCurveTo(196, -190, 182, 10);
+  [[150, -70], [115, -35], [80, -90], [40, -45], [0, -95], [-40, -45], [-80, -92], [-118, -38], [-155, -75]].forEach(([px, py]) => x.lineTo(px, py));
+  x.closePath(); shape(HAIR);
+  if (o.headband) { rr(-186, -100, 372, 46, 18, '#e8577a', 7); x.beginPath(); x.moveTo(180, -80); x.quadraticCurveTo(240, -110 + Math.sin(t * 8) * 10, 270, -60); x.quadraticCurveTo(230, -70, 185, -60); shape('#e8577a', 6); }
+  eyes(o);
+  // nose + mouth
+  x.beginPath(); x.arc(0, 50, 14, .1 * Math.PI, .9 * Math.PI); shape(null, 6);
+  mouth(o.mouth || 'smile', t);
+  if (o.blush) { x.globalAlpha = .6; ell(-110, 70, 26, 14, '#f29aa8', 0); ell(110, 70, 26, 14, '#f29aa8', 0); x.globalAlpha = 1; }
+  if (o.sweat) { const sp = o.sweat; x.save(); x.translate(170, -70); x.scale(sp, sp); x.beginPath(); x.moveTo(0, -40); x.bezierCurveTo(12, -18, 26, 0, 26, 14); x.arc(0, 14, 26, 0, Math.PI); x.bezierCurveTo(-26, 0, -12, -18, 0, -40); shape('#9fd3f0', 6); x.restore(); }
+  x.restore();
+  // arms
+  const lh = o.lh || [-180, -60], rh = o.rh || [180, -60];
+  if (o.phone) { x.save(); x.translate(lh[0] + 20, lh[1] - 80); x.rotate(-.1); rr(-48, -80, 96, 160, 18, '#2b2233', 7); rr(-38, -66, 76, 128, 10, o.phone, 0); x.restore(); }
+  arm(-145, -220, lh); arm(145, -220, rh);
+  if (o.prop) o.prop(rh);
+  x.restore();
+}
+function arm(sx, sy, h) { line([sx, sy, h[0], h[1]], 70, OUT); line([sx, sy, h[0], h[1]], 54, POLO); ell(h[0], h[1], 34, 32, SKIN, 7); }
+function eyes(o) {
+  const [lx, ly] = o.look || [0, 0], e = o.eyes || 'normal', t = o.t || 0;
+  const brows = o.brows || 'normal';
+  [-62, 62].forEach(ex => {
+    const ey = 0, side = Math.sign(ex);
+    // eye bags
+    x.beginPath(); x.arc(ex, ey + 30, 44, .15 * Math.PI, .85 * Math.PI); x.lineWidth = 6; x.strokeStyle = '#a07a9a'; x.stroke();
+    if (e === 'dots') { ell(ex, ey, 10, 10, INK, 0); }
+    else {
+      const big = e === 'sparkle' ? 1.12 : 1;
+      ell(ex, ey, 50 * big, 58 * big, '#fff', 6);
+      const pr = e === 'wide' ? 14 : 34 * big;
+      ell(ex + lx * 12, ey + ly * 12 + 4, pr, pr * 1.12, INK, 0);
+      ell(ex + lx * 12 - 12, ey + ly * 12 - 12, e === 'wide' ? 5 : 11, e === 'wide' ? 5 : 13, '#fff', 0);
+      if (e === 'sparkle') { star(ex + lx * 12 + 10, ey + ly * 12 + 2, 18 + Math.sin(t * 14) * 4, '#fff', 0); ell(ex + lx * 12 + 14, ey + ly * 12 + 20, 6, 6, '#fff', 0); }
+      if (e === 'tired' || e === 'serious') {
+        x.save(); x.beginPath(); x.ellipse(ex, ey, 51, 59, 0, 0, Math.PI * 2); x.clip();
+        x.fillStyle = SKIN; x.fillRect(ex - 60, ey - 70, 120, e === 'tired' ? 70 : 52); x.restore();
+        line([ex - 50, e === 'tired' ? ey : ey - 18, ex + 50, e === 'tired' ? ey : ey - 18], 7);
+      }
+    }
+    // brows
+    const by = -80;
+    if (brows === 'normal') line([ex - 40, by, ex + 40, by - 4], 10, HAIR);
+    if (brows === 'up') line([ex - 40, by - 30, ex + 40, by - 34], 10, HAIR);
+    if (brows === 'worried') line([ex - 40 * side, by + 4, ex + 40 * side, by - 22], 10, HAIR);
+    if (brows === 'determined') line([ex - 40 * side, by - 20, ex + 40 * side, by + 8], 12, HAIR);
+    if (brows === 'smug') line([ex - 40, by - (side > 0 ? 26 : 0), ex + 40, by - (side > 0 ? 34 : 4)], 10, HAIR);
+  });
+}
+function mouth(m, t) {
+  const my = 105;
+  if (m === 'smile') { x.beginPath(); x.arc(0, my - 14, 30, .2 * Math.PI, .8 * Math.PI); shape(null, 7); }
+  if (m === 'grin') { x.beginPath(); x.moveTo(-60, my - 12); x.quadraticCurveTo(0, my + 70, 60, my - 12); x.closePath(); shape('#7a2a3a', 7); x.beginPath(); x.moveTo(-50, my - 8); x.lineTo(50, my - 8); x.lineTo(40, my + 8); x.lineTo(-40, my + 8); x.closePath(); shape('#fff', 0); }
+  if (m === 'open') { ell(0, my + 6, 34, 30 + Math.abs(Math.sin(t * 16)) * 10, '#7a2a3a', 7); }
+  if (m === 'o') ell(0, my, 18, 22, '#7a2a3a', 7);
+  if (m === 'flat') line([-30, my, 30, my], 7);
+  if (m === 'smirk') { x.beginPath(); x.moveTo(-30, my + 4); x.quadraticCurveTo(10, my + 18, 40, my - 12); shape(null, 7); }
+  if (m === 'wobble') line([-44, my + 6, -26, my - 6, -9, my + 6, 9, my - 6, 26, my + 6, 44, my - 6], 7);
+  if (m === 'sad') { x.beginPath(); x.arc(0, my + 26, 30, 1.2 * Math.PI, 1.8 * Math.PI); shape(null, 7); }
+  if (m === 'talk') { const k = Math.abs(Math.sin(t * 15)); ell(0, my + 4, 26, 8 + k * 20, '#7a2a3a', 7); }
+}
+const speaking = t => LINES.some(([s, , d]) => t > s && t < s + d);
+
+// ---------- overlays ----------
+function hookBox(t, a, b, s) {
+  const sc = pop(t, a) * (1 - seg(t, b - .2, b));
+  if (sc <= 0) return; screen();
+  x.save(); x.translate(540, 250); x.scale(sc, sc);
+  const ls = wrap(s, 58, 860); const h = ls.length * 72 + 50;
+  rr(-470, -h / 2, 940, h, 34, '#fff', 10);
+  ls.forEach((l, i) => text(l, 0, -h / 2 + 60 + i * 72, 58, OUT, 0));
+  x.restore();
+}
+function caption(t) {
+  screen();
+  for (const [s, cap, d] of LINES) {
+    if (!cap || t < s || t > s + d + .3) continue;
+    const ls = wrap(cap, 62, 940);
+    ls.forEach((l, i) => text(l, 540, 1690 - (ls.length - 1) * 38 + i * 76, 62, '#fff', 14));
+  }
+}
+function balance(t, val, label = 'BALANCE') {
+  screen(); rr(640, 90, 400, 130, 26, '#fff', 8);
+  text(label, 840, 130, 32, '#6b5d72'); text('₱' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 840, 185, 52, val < 1000 ? '#d9495f' : '#2b9e6a');
+}
+function floatMinus(t, a, s) { const p = seg(t, a, a + 1); if (p <= 0 || p >= 1) return; screen(); x.globalAlpha = 1 - p; text(s, 840, 270 + p * 80, 56, '#d9495f', 10); x.globalAlpha = 1; }
+
+// ---------- scenes ----------
+function s1(t) { // HOOK: close-up, sparkle eyes at phone, zoom out on "pero bakit"
+  const zo = easeOut(seg(t, 2.6, 2.9));
+  camera(540, lerp(1030, 960, zo), lerp(1.9, 1, zo));
+  bg('#bfe8d6'); for (let i = 0; i < 9; i++) ell(120 + i * 130, 300 + (i % 3) * 420, 60, 60, '#aee0cb', 0);
+  const shocked = t > 2.6;
+  badong({ cx: 540, fy: 1960, s: 1.25, t, eyes: shocked ? 'wide' : 'sparkle', look: shocked ? [0, 0] : [-.3, .7], brows: shocked ? 'up' : 'normal', mouth: shocked ? 'o' : 'grin', phone: '#bfe3ff', lh: [-150, -150], sweat: shocked ? pop(t, 3.4) : 0, blush: !shocked });
+  if (shocked) { screen(); x.globalAlpha = seg(t, 2.9, 3.1); text('?', 300, 900 - Math.sin(t * 5) * 10, 140, '#fff', 14); text('?', 790, 860 + Math.sin(t * 5) * 10, 110, '#fff', 14); x.globalAlpha = 1; }
+  hookBox(t, 0, 5.3, 'POV: Kakapasok lang ng sahod mo... pero bakit parang may utang ka pa?');
+}
+function s2(t) { // SAHOD: notification, choir, floating on BPO chair
+  camera(); bg('#e7defa');
+  x.fillStyle = '#cbbde0'; x.fillRect(-100, 1450, 1300, 600);
+  rr(60, 820, 420, 330, 20, '#b9c6e8'); rr(600, 820, 420, 330, 20, '#b9c6e8');
+  rr(90, 860, 220, 150, 12, '#3a3147'); rr(105, 875, 190, 120, 6, '#9fc3f5', 0); rr(180, 1010, 40, 40, 6, '#3a3147', 6);
+  const glow = seg(t, 5.9, 6.4);
+  if (glow > 0) { x.globalAlpha = glow; rays(540, 1100, t, '#fff1b8'); x.globalAlpha = 1; }
+  const fl = glow * (110 + Math.sin(t * 3) * 25);
+  // chair
+  rr(380, 900 - fl, 320, 380, 40, '#5b5e7a'); rr(400, 1330 - fl, 280, 50, 20, '#5b5e7a');
+  line([540, 1380, 540, 1560], 26); line([420, 1600, 660, 1600], 20); ell(420, 1610, 22, 22, '#2b2233', 0); ell(660, 1610, 22, 22, '#2b2233', 0);
+  const talk = speaking(t);
+  badong({ cx: 540, fy: 1330 - fl, s: .95, t, legs: 'sit', eyes: glow > 0 ? 'sparkle' : 'wide', brows: glow > 0 ? 'up' : 'normal', mouth: glow > 0 ? (talk ? 'open' : 'grin') : 'o', look: [0, -.4],
+    phone: '#bdf0d6', lh: [-200, -120], rh: glow > .5 ? [230, -360 + Math.sin(t * 9) * 30] : [180, -60], blush: true });
+  if (glow > 0) for (let i = 0; i < 10; i++) { const a = i * .63 + t * .8, r = 360 + (i % 3) * 70; star(540 + Math.cos(a) * r, 1000 + Math.sin(a) * r * .8, 22 + 10 * Math.abs(Math.sin(t * 6 + i)), '#fff7c2', 4); }
+  // notification
+  const n = pop(t, 5.5);
+  card(540, 330, 0, 0, n, () => {
+    rr(-470, -105, 940, 210, 36, '#fff', 9); ell(-370, 0, 60, 60, '#4b7bd8', 7); text('₱', -370, 2, 64, '#fff');
+    text('eWallet · ngayon', -280, -50, 34, '#6b5d72', 0, 'left', 500);
+    text('You have received', -280, 0, 44, OUT, 0, 'left'); text('₱18,500.00', -280, 56, 54, '#2b9e6a', 0, 'left');
+  });
+}
+const ITEMS = [ // montage spends
+  { t: 16.0, amt: 180, label: 'Large milk tea', draw: () => { x.beginPath(); x.moveTo(-120, -170); x.lineTo(120, -170); x.lineTo(95, 170); x.lineTo(-95, 170); x.closePath(); shape('#f2d3b0'); for (let i = 0; i < 9; i++) ell(-70 + (i % 5) * 35, 120 - Math.floor(i / 5) * 32, 15, 15, '#4a3040', 0); rr(-135, -200, 270, 40, 14, '#f7a8c0'); line([30, -200, 70, -330], 22); line([30, -200, 70, -330], 10, '#e8577a'); } },
+  { t: 17.1, amt: 3450, label: 'Checkout (7 items)', draw: () => { rr(-210, -170, 420, 340, 30, '#ff8a5c'); line([-150, -90, -110, -90, -70, 50, 120, 50, 150, -50, -90, -50], 14, '#fff'); ell(-50, 95, 20, 20, '#fff', 0); ell(100, 95, 20, 20, '#fff', 0); ell(150, -140, 40, 40, '#e8577a', 6); text('7', 150, -138, 48, '#fff'); } },
+  { t: 18.2, amt: 1499, label: 'Samgyup kasama tropa', draw: () => { ell(0, 0, 210, 170, '#5b5e7a'); ell(0, 0, 165, 128, '#3a3147'); for (let i = -3; i <= 3; i++) line([i * 45, -110, i * 45, 110], 6, '#8a8ca8'); [[-60, -40], [40, -60], [-20, 40], [70, 30]].forEach(([a, b]) => rr(a - 55, b - 18, 110, 36, 16, '#e8857a', 6)); } },
+];
+function s3(t) { // DESERVE KO 'TO montage
+  camera(); bg('#ffd9c2');
+  const cur = ITEMS.filter(i => t >= i.t).pop();
+  if (cur) { rays(540, 760, t, '#ffcaa8'); card(540, 760, 0, 0, pop(t, cur.t), () => { cur.draw(); text(cur.label, 0, 260, 56, '#fff', 12); }, Math.sin(t * 3) * .04); }
+  badong({ cx: 540, fy: 1960, s: 1.15, t, eyes: 'normal', look: [-.4, .3], brows: 'smug', mouth: speaking(t) ? 'talk' : 'smirk', phone: '#ffd0b8', lh: [-170, -170], blush: true });
+  let bal = 18500; ITEMS.forEach(i => { bal -= i.amt * easeOut(seg(t, i.t + .1, i.t + .5)); });
+  balance(t, bal); ITEMS.forEach(i => floatMinus(t, i.t + .1, '-₱' + i.amt.toLocaleString()));
+  // "Minsan lang 'to (ika-4 na beses...)" text
+  const p = pop(t, 21.5); if (p > 0) { screen(); x.save(); x.translate(540, 1270); x.rotate(-.05); x.scale(p, p); rr(-440, -80, 880, 160, 28, '#fff7c2', 9); text("Minsan lang 'to", 0, -28, 54, OUT); text('(ika-4 na beses ngayong buwan)', 0, 34, 40, '#d9495f'); x.restore(); }
+}
+const BILLS = [['MERALCO', 2345.78, 24.0, 230, 470, -.12], ['WI-FI', 1699, 24.45, 820, 430, .1], ['RENTA', 5000, 24.9, 300, 760, .08], ['LOAD', 299, 25.35, 800, 760, -.1], ['SPAYLATER', 2180, 25.8, 540, 600, .03]];
+const CHATS = [['Pre', "Pre, sahod mo na 'di ba? Yung ₱500 ko ha 😊", 26.5, 500], ['Nanay', 'Nak, padala ka naman.', 27.2, 1000]];
+function s4(t) { // BAYARIN AVENGERS
+  const shake = t < 24.4 ? Math.sin(t * 60) * 12 * (1 - seg(t, 23.8, 24.4)) : 0;
+  camera(540, 960, 1, shake, 0); bg('#ffe1e1');
+  const flash = Math.floor(t * 4) % 2; screen(); x.lineWidth = 40; x.strokeStyle = flash ? '#e8577a' : '#ffb3c1'; x.strokeRect(20, 20, 1040, 1880);
+  card(400, 300, 0, 0, pop(t, 23.85), () => { rr(-300, -60, 600, 120, 26, '#d9495f', 9); text('⚠ WARNING', 0, 2, 66, '#fff'); });
+  badong({ cx: 540, fy: 1960, s: 1.15, t, eyes: 'wide', brows: 'worried', mouth: speaking(t) ? 'open' : 'wobble', shake: t > 26 ? 8 : 0, sweat: pop(t, 25), lh: [-190, -100], rh: [190, -100] });
+  BILLS.forEach(([n, a, at, bx, by, rot]) => card(bx, by, 0, 0, pop(t, at), () => {
+    rr(-190, -120, 380, 240, 22, '#fff', 9); x.fillStyle = '#d9495f'; x.fillRect(-185, -115, 370, 70);
+    text(n, 0, -80, 46, '#fff'); text('₱' + a.toLocaleString('en-US', { minimumFractionDigits: 2 }), 0, 0, 52, OUT); text('DUE TODAY', 0, 62, 32, '#d9495f');
+  }, rot));
+  CHATS.forEach(([who, msg, at], k) => card(540, 1020 + k * 190, 0, 0, pop(t, at), () => {
+    ell(-420, 0, 50, 50, k ? '#f2a7b5' : '#9fc3f5', 7); text(who[0], -420, 2, 48, '#fff');
+    const ls = wrap(msg, 40, 700); const h = ls.length * 52 + 40; rr(-350, -h / 2, 800, h, 34, '#4b7bd8', 7);
+    ls.forEach((l, i) => text(l, -320, -h / 2 + 46 + i * 52, 40, '#fff', 0, 'left', 500));
+  }));
+  // notifications pile up and drown Badong
+  for (let i = 0; i < 40; i++) { const at = 28 + i * .085; const p = seg(t, at, at + 1.6); if (p <= 0) continue;
+    const nx = 80 + ((i * 197) % 920), ny = 1950 - p * (420 + (i * 53) % 500); ell(nx, ny, 46, 46, '#e8344f', 7); text(String(1 + i % 9), nx, ny + 2, 46, '#fff'); }
+  let bal = 13371; BILLS.forEach(([, a, at]) => { bal -= a * easeOut(seg(t, at + .1, at + .5)); }); CHATS.forEach(([, , at, a]) => { bal -= a * easeOut(seg(t, at + .1, at + .5)); });
+  balance(t, Math.max(bal, 347.22));
+}
+function s5(t) { // DAY 3 AFTER SAHOD
+  camera(); bg('#2f2d4f'); x.fillStyle = '#45406b'; x.fillRect(-100, 1500, 1300, 600);
+  rr(90, 520, 280, 300, 12, '#1f1d3a'); line([230, 520, 230, 820], 8); line([90, 670, 370, 670], 8); ell(300, 590, 40, 40, '#f9e3a7', 0);
+  // calendar
+  rr(700, 480, 300, 340, 14, '#fff'); x.fillStyle = '#e8577a'; x.fillRect(704, 484, 292, 70); text('DISYEMBRE', 850, 520, 34, '#fff');
+  for (let i = 0; i < 20; i++) { const cx = 730 + (i % 5) * 56, cy = 590 + Math.floor(i / 5) * 56; rr(cx, cy - 20, 44, 40, 6, '#f1ebf7', 3); if (i < 8) line([cx + 6, cy - 14, cx + 38, cy + 14], 5, '#d9495f'); }
+  card(850, 880, 0, 0, pop(t, 32.6), () => { rr(-190, -40, 380, 80, 20, '#fff7c2', 6); text('12 days pa bago sahod', 0, 2, 32, '#d9495f'); });
+  badong({ cx: 540, fy: 1560, s: .95, t, legs: 'floor', eyes: t > 35.2 ? 'dots' : 'tired', brows: 'worried', mouth: speaking(t) ? 'talk' : 'flat', look: [0, .5],
+    lh: [-160, -150], rh: [150, -150], prop: () => { ell(0, -95, 125, 45, '#f7d35c', 7); for (let k = 0; k < 8; k++) { const nx = -105 + k * 30; line([nx, -95, nx + 14, -120, nx + 28, -95, nx + 14, -70], 7, '#e0a92e'); } x.beginPath(); x.moveTo(-160, -95); x.quadraticCurveTo(-150, 30, 0, 30); x.quadraticCurveTo(150, 30, 160, -95); x.closePath(); shape('#fff'); line([-150, -60, 150, -60], 8, '#4b7bd8'); line([150, -150, 70, -105], 10, '#c9ccd8'); } });
+  const savings = t > 35.2;
+  phoneUI(540, 520, pop(t, 32.2) * .62, savings ? 'SAVINGS' : 'eWallet', savings ? '#6b5d72' : '#4b7bd8', () => {
+    text(savings ? 'Total savings' : 'Available balance', 0, -120, 40, '#6b5d72', 0, 'center', 500);
+    text(savings ? '₱0.00' : '₱347.22', 0, -30, 96, '#d9495f');
+    if (savings) text('(wala talaga)', 0, 80, 40, '#9a8fa0', 0, 'center', 500);
+  });
+  // tumbleweed
+  const tp = seg(t, 35.6, 38.0); if (tp > 0 && tp < 1) { x.save(); x.translate(lerp(-150, 1230, tp), 1600 - Math.abs(Math.sin(tp * 18)) * 60); x.rotate(tp * 20);
+    ell(0, 0, 70, 70, '#c49a6c', 6); for (let k = 0; k < 6; k++) { x.rotate(1); line([-60, 0, 0, -50, 50, 20], 5); } x.restore(); }
+}
+function s6(t) { // ARAL — quiet, dim blue, turns to camera
+  camera(540, lerp(1060, 1000, seg(t, 38.8, 50.4)), lerp(1.15, 1.35, easeInOut(seg(t, 38.8, 50.4))));
+  bg('#3d4a6b'); x.fillStyle = '#34405e'; x.fillRect(-500, 1500, 2100, 800);
+  const look = easeInOut(seg(t, 44, 46.5));
+  badong({ cx: 540, fy: 1560, s: .95, t, legs: 'floor', eyes: 'serious', brows: 'normal', mouth: speaking(t) ? 'talk' : 'flat', look: [0, lerp(.8, 0, look)],
+    phone: '#9fb3d8', lh: [-120, -120] });
+}
+function s7(t) { // ENDING: budget plan, then 12.12 sale, loop to hook
+  const zin = easeInOut(seg(t, 56.0, 57.6));
+  camera(540, lerp(960, 771, zin), lerp(1, 1.9, zin));
+  bg('#bfe8d6'); for (let i = 0; i < 9; i++) ell(120 + i * 130, 300 + (i % 3) * 420, 60, 60, '#aee0cb', 0);
+  const sale = t > 54.0, turned = easeInOut(seg(t, 54.5, 55.3)), sparkle = t > 55.4;
+  const nod = t > 53 && t < 53.7 ? Math.sin(seg(t, 53, 53.7) * Math.PI * 2) * 22 : 0;
+  const writing = t > 50.6 && t < 53;
+  badong({ cx: 540, fy: 1700, s: 1.25, t, headband: !sparkle || zin < .5, eyes: sparkle ? 'sparkle' : 'normal', brows: sparkle ? 'up' : 'determined',
+    mouth: sparkle ? (speaking(t) ? 'talk' : 'grin') : 'smile', look: sale ? [lerp(0, .8, turned), lerp(.6, -.8, turned)] : [0, .7], bob: nod,
+    rh: writing ? [120 + Math.sin(t * 22) * 25, -120 + Math.cos(t * 9) * 10] : [180, -100], blush: sparkle });
+  // desk + notebook
+  rr(-100, 1700, 1280, 400, 0, '#d9b48c'); line([-100, 1700, 1180, 1700], 9);
+  if (zin < .9) { x.save(); x.translate(560, 1560); x.rotate(-.04); rr(-270, -100, 540, 230, 16, '#fff', 8);
+    const plan = ['BUDGET PLAN:', '50% needs', '30% wants', '20% ipon']; const shown = Math.floor(seg(t, 50.6, 53) * 4.99);
+    plan.slice(0, shown).forEach((l, i) => text(l, -240, -62 + i * 52, i ? 40 : 44, i ? '#4b7bd8' : '#e8577a', 0, 'left'));
+    x.restore(); }
+  // sale banner
+  const b = pop(t, 54.0); if (b > 0) { screen(); x.save(); x.translate(540, 260); x.scale(b, b); x.rotate(Math.sin(t * 10) * .03);
+    rr(-460, -110, 920, 220, 34, '#e8344f', 10); text('🛒 12.12 MEGA SALE!', 0, -34, 70, '#fff'); text('90% OFF!', 0, 50, 78, '#ffe36b', 12); x.restore(); }
+  // CTA
+  const ct = pop(t, 57.4); if (ct > 0) { screen(); x.save(); x.translate(540, 600); x.scale(ct, ct);
+    rr(-480, -150, 960, 300, 34, '#fff', 10);
+    ["I-follow mo 'ko kung ikaw rin si Badong.", "I-share mo sa tropa mong may utang pa sa'yo. 😭"].forEach((s, i) => wrap(s, 46, 900).forEach((l, j) => text(l, 0, -100 + i * 120 + j * 56, 46, OUT)));
+    x.restore(); }
+}
+
+const SCENE_FNS = [s1, s2, s3, s4, s5, s6, s7];
+window.render = t => {
+  screen(); x.clearRect(0, 0, W, H);
+  let i = SCENES.findIndex((a, k) => t >= a && t < SCENES[k + 1]); if (i < 0) i = 6;
+  SCENE_FNS[i](t);
+  caption(t);
+  // record scratch flash into the lesson
+  if (t > 38.8 && t < 39.1) { screen(); x.fillStyle = `rgba(255,255,255,${1 - seg(t, 38.8, 39.1)})`; x.fillRect(0, 0, W, H); }
+};
+window.frame = t => { render(t); return c.toDataURL('image/png'); };
+
+// ---------- synth sound effects (rendered offline) ----------
+const CUES = [];
+const at = (tm, fn) => CUES.push([tm, fn]);
+window.sfx = async () => {
+  const SR = 44100, ac = new OfflineAudioContext(1, SR * T, SR);
+  const env = (g, v, w, d) => { g.gain.setValueAtTime(v, w); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
+  const tone = (w, f, d, type = 'sine', v = .12, f2) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d); o.connect(g).connect(ac.destination); o.start(w); o.stop(w + d + .05); };
+  const noise = (w, d, v = .2, fq = 1200, fq2) => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(fq, w); if (fq2) f.frequency.exponentialRampToValueAtTime(fq2, w + d); env(g, v, w, d); s.connect(f).connect(g).connect(ac.destination); s.start(w); };
+  const FX = {
+    twinkle: w => [1568, 2093, 2637, 3136, 4186].forEach((f, k) => tone(w + k * .06, f, .35, 'sine', .07)),
+    whoosh: w => noise(w, .35, .25, 300, 3000),
+    ding: w => { tone(w, 1320, .3, 'sine', .15); tone(w + .12, 1760, .7, 'sine', .15); },
+    choir: w => [392, 494, 587, 784].forEach(f => { tone(w, f, 2.4, 'sine', .05); tone(w, f * 1.006, 2.4, 'triangle', .03); }),
+    kaching: w => { noise(w, .06, .2, 6000); tone(w, 2600, .1, 'square', .04); tone(w + .08, 3520, .5, 'sine', .12); tone(w + .08, 4400, .4, 'sine', .06); },
+    pop: w => tone(w, 500, .1, 'sine', .18, 1300),
+    thud: w => { tone(w, 140, .25, 'sine', .35, 55); noise(w, .08, .15, 900); },
+    siren: w => { for (let k = 0; k < 6; k++) tone(w + k * .2, k % 2 ? 960 : 720, .19, 'square', .05); },
+    msg: w => { tone(w, 900, .07, 'sine', .14, 1400); tone(w + .07, 1500, .12, 'sine', .1); },
+    cricket: w => { for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) tone(w + r * .6 + k * .07, 4300, .05, 'sine', .04); },
+    tumble: w => noise(w, 2.2, .07, 400, 1100),
+    scratch: w => { noise(w, .28, .3, 3500, 500); tone(w, 320, .28, 'sawtooth', .08, 70); },
+    piano: w => [523, 440, 392, 349, 392, 440, 330, 349].forEach((f, k) => { tone(w + k * 1.4, f, 1.6, 'triangle', .07); tone(w + k * 1.4, f / 2, 1.6, 'sine', .05); }),
+    scribble: w => { for (let k = 0; k < 18; k++) noise(w + k * .13, .09, .06, 2500 + (k % 3) * 900); },
+    dun: w => { tone(w, 110, .3, 'sawtooth', .1); tone(w + .32, 104, .3, 'sawtooth', .1); tone(w + .64, 92, 1, 'sawtooth', .12); },
+  };
+  CUES.length = 0;
+  at(0.05, 'twinkle'); at(2.6, 'whoosh'); at(5.5, 'ding'); at(5.9, 'choir'); at(6.2, 'twinkle');
+  ITEMS.forEach(i => { at(i.t, 'pop'); at(i.t + .1, 'kaching'); }); at(21.5, 'pop');
+  at(23.8, 'siren'); BILLS.forEach(b => at(b[2], 'thud')); CHATS.forEach(ch => at(ch[2], 'msg'));
+  for (let i = 0; i < 40; i += 3) at(28 + i * .085, 'msg');
+  at(32.3, 'cricket'); at(34.6, 'cricket'); at(35.6, 'tumble');
+  at(38.8, 'scratch'); at(39.4, 'piano');
+  at(50.6, 'scribble'); at(54.0, 'ding'); at(54.1, 'dun'); at(55.4, 'twinkle'); at(57.4, 'pop');
+  for (const [tm, n] of CUES) FX[n](tm);
+  const d = (await ac.startRendering()).getChannelData(0);
+  let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
+  const i16 = new Int16Array(d.length); for (let k = 0; k < d.length; k++) i16[k] = d[k] / peak * .89 * 32767;
+  let s = ''; const u8 = new Uint8Array(i16.buffer); for (let k = 0; k < u8.length; k += 8192) s += String.fromCharCode(...u8.subarray(k, k + 8192));
+  return btoa(s);
+};
+window.LINE_STARTS = LINES.map(l => l[0]);
+</script></body></html>

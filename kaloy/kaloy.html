@@ -14,30 +14,33 @@ const KSKIN = '#7A5236', KEYE = '#FFD84D', GOLD = '#F6C453', BEARD = '#2a211c', 
 
 const D10 = window.D10 || 3.0, SH = Math.max(0, D10 - 3.0);
 // Scene start times (after Scene 4 everything shifts by SH if line 10 is longer than 3s)
-const S = { s1: 0, s2: 3, s3a: 18, s3b: 22.2, s3c: 30.8, s4: 39, s5: 49.2 + SH, s6: 64.2 + SH, s7: 80 + SH, s8: 88.6 + SH, end: 105 + SH };
+// Scene start times. Slower pacing: every scene has room to breathe. After Scene 4, everything shifts by SH if line 10 runs past 3s.
+const S = { s1: 0, s2: 3.5, s3a: 21.3, s3b: 26, s3c: 35.4, s4: 44.4, s5: 57.4 + SH, s6: 72.8 + SH, s7: 89.8 + SH, s8: 99.6 + SH, end: 117 + SH };
 const T = S.end;
-// [start, file, speaker, caption, style]
+// [start, file, speaker, caption]
 const LINES = [
-  [3.7, 2, 'Kaloy', '...Sige po.'], [5.2, 2, 'Kaloy', '...Sige po.'], [6.7, 2, 'Kaloy', '...Sige po.'],
-  [7.5, 1, 'Kaloy', "312 years na 'ko. 312 din inaanak ko. Hindi ako marunong tumanggi... sa binyag."],
-  [19.8, 3, 'Kaloy', 'Na-gentrify na pala ako.'],
-  [23.4, 4, 'Bata', 'Ninong... amoy tabako po kayo.'],
-  [26.0, 5, 'Kaloy', "Ako'y poste. Ako'y poste lamang."],
-  [31.9, 6, 'Girl', 'Babe, engineer boyfriend ko gumawa niyan.'],
-  [34.8, 7, 'Puno', 'Hindi.'],
-  [36.0, 8, 'Kaloy', '...Ayoko na sa mga engineer boyfriend.'],
-  [39.6, '9crowd', 'Mga inaanak', 'NINOOOONG!'],
-  [45.6, 10, 'Kaloy', "Hindi ito Pasko. Ito'y... audit."],
-  [55.6 + SH, 11, 'Kaloy', "312 years na 'ko. Ngayon ko lang naintindihan ang tunay na kahulugan ng Pasko. ...Ang Pasko ay utang."],
-  [67.0 + SH, 12, 'Ising', 'Ninong, okay lang po kahit wala. Gusto ko lang po kayo makita.'],
-  [72.2 + SH, 13, '', 'Hindi mo kailangang maging mayaman para maging mabuting ninong. Ang pinaka-naaalala ng bata... ay kung sino ang dumating.', 'center'],
-  [81.0 + SH, 14, 'Ising', '...Pero kung meron po, GCash na lang.'],
-  [83.6 + SH, '9crowd', 'Mga inaanak', 'NINOOOONG!'],
-  [86.2 + SH, 15, 'Kaloy', '...Wala tayong nakita.'],
-  [88.9 + SH, 16, 'Kaloy', "I-follow mo 'ko. Ninong mo na 'ko sa FYP. 'Yan lang ang kaya kong pamasko ngayong taon."],
-  [95.8 + SH, 17, 'Badong', 'Pre... 14 lang inaanak ko, pero ninong din ako ni Junjun.'],
-  [101.2 + SH, 18, 'Jomar', 'COUZ!'],
+  [4.5, 2, 'Kaloy', '...Sige po.'], [6.7, 2, 'Kaloy', '...Sige po.'], [8.9, 2, 'Kaloy', '...Sige po.'],
+  [10.6, 1, 'Kaloy', "312 years na 'ko. 312 din inaanak ko. Hindi ako marunong tumanggi... sa binyag."],
+  [23.0, 3, 'Kaloy', 'Na-gentrify na pala ako.'],
+  [27.2, 4, 'Bata', 'Ninong... amoy tabako po kayo.'],
+  [30.0, 5, 'Kaloy', "Ako'y poste. Ako'y poste lamang."],
+  [36.4, 6, 'Girl', 'Babe, engineer boyfriend ko gumawa niyan.'],
+  [39.4, 7, 'Puno', 'Hindi.'],
+  [40.8, 8, 'Kaloy', '...Ayoko na sa mga engineer boyfriend.'],
+  [45.2, '9crowd', 'Mga inaanak', 'NINOOOONG!'],
+  [53.6, 10, 'Kaloy', "Hindi ito Pasko. Ito'y... audit."],
+  [S.s5 + 6.6, 11, 'Kaloy', "312 years na 'ko. Ngayon ko lang naintindihan ang tunay na kahulugan ng Pasko. ...Ang Pasko ay utang."],
+  [S.s6 + 3.2, 12, 'Ising', 'Ninong, okay lang po kahit wala. Gusto ko lang po kayo makita.'],
+  [S.s6 + 8.8, 13, 'Kaloy', 'Hindi mo kailangang maging mayaman para maging mabuting ninong. Ang pinaka-naaalala ng bata... ay kung sino ang dumating.'],
+  [S.s7 + 1.4, 14, 'Ising', '...Pero kung meron po, GCash na lang.'],
+  [S.s7 + 4.2, '9crowd', 'Mga inaanak', 'NINOOOONG!'],
+  [S.s7 + 7.0, 15, 'Kaloy', '...Wala tayong nakita.'],
+  [S.s8 + 0.4, 16, 'Kaloy', "I-follow mo 'ko. Ninong mo na 'ko sa FYP. 'Yan lang ang kaya kong pamasko ngayong taon."],
+  [S.s8 + 8.0, 17, 'Badong', 'Pre... 14 lang inaanak ko, pero ninong din ako ni Junjun.'],
+  [S.s8 + 13.7, 18, 'Jomar', 'COUZ!'],
 ];
+// Soft dip-to-dark between scenes instead of hard cuts
+const FADES = [5.7, 7.9, 10.1, S.s2, S.s3a, S.s3b, S.s3c, S.s4, S.s5, S.s6, S.s7, S.s7 + 3.8, S.s8, S.s8 + 7.2, S.s8 + 14.8];
 const dur = n => (window.DUR && window.DUR[n]) || (n === 10 ? D10 : 2);
 const talking = (t, who) => LINES.some(([s, n, w]) => w === who && t > s && t < s + dur(n));
 
@@ -218,197 +221,166 @@ function jomar(cx, cy, s, t) {
   x.restore();
 }
 
-// ---------- UI: wanted stars, captions, OST ----------
+// ---------- UI: wanted stars, captions, labels ----------
 function wanted(t, n, flash = false) {
   screen(); rr(690, 120, 320, 84, 30, 'rgba(30,30,36,.55)', 0);
-  for (let i = 0; i < 5; i++) { const on = i < n && (!flash || Math.floor(t * 6) % 2 === 0); star(730 + i * 60, 162, 26, on ? '#FFC83D' : '#9A9A9A', 5); }
+  for (let i = 0; i < 5; i++) { const on = i < n && (!flash || Math.floor(t * 3) % 2 === 0); star(730 + i * 60, 162, 26, on ? '#FFC83D' : '#9A9A9A', 5); }
 }
-function ost(t, a, b, s, y = 330, size = 56, fill = '#fff') { if (t < a || t > b) return; screen(); box(540, y, pop(t, a, .25) * (1 - seg(t, b - .15, b)), [s], size, fill); }
+function ost(t, a, b, s, y = 330, size = 56, fill = '#fff') { if (t < a || t > b) return; screen(); box(540, y, pop(t, a, .3) * (1 - seg(t, b - .2, b)), [s], size, fill); }
+function label(s) { screen(); rr(70, 120, 300, 84, 30, 'rgba(30,30,36,.55)', 0); text(s, 220, 163, 42, '#FFD84D'); }
 function captions(t) {
   screen();
-  for (const [s, n, who, cap, style] of LINES) {
+  for (const [s, n, , cap] of LINES) {
     if (t < s || t > s + dur(n) + .3) continue;
-    if (style === 'center') { const words = cap.split(' '), k = Math.ceil(words.length * seg(t, s, s + dur(n) * .95)); const ls = wrap(words.slice(0, k).join(' '), 64, 900); ls.forEach((l, i) => text(l, 540, 1420 + i * 76, 60, '#fff', 14)); continue; }
     const ls = wrap(cap, 58, 900), y0 = 1500 - (ls.length - 1) * 72;
-    if (who) text(who, 540, y0 - 74, 46, '#FFD84D', 12);
     ls.forEach((l, i) => text(l, 540, y0 + i * 72, 58, '#fff', 14));
   }
 }
 function phoneCard(cx, cy, sc, lines, head = '#4b7bd8') { card(cx, cy, sc, () => { rr(-420, -90, 840, 180, 34, '#fff', 8); ell(-330, 0, 50, 50, head, 6); text('₱', -330, 2, 52, '#fff'); lines.forEach((l, i) => text(l, -250, (i - (lines.length - 1) / 2) * 56, i ? 46 : 36, i ? OUT : '#6b5d72', 0, 'left', i ? 700 : 500)); }); }
-function levelCard(t, a, label, sub) { // 8-bit level title
-  if (t < a || t > a + .8) return; screen(); x.fillStyle = OUT; x.fillRect(0, 0, W, H);
-  const p = pop(t, a, .2); x.save(); x.translate(540, 900); x.scale(p, p); text(label, 0, 0, 110, '#FFD84D', 16); text(sub, 0, 120, 52, '#fff', 0); x.restore();
-}
-function stamp(t, a, s, col) { const p = pop(t, a, .2); if (p <= 0) return; screen(); x.save(); x.translate(540, 520); x.rotate(-.12); x.scale(p * 1.0, p * 1.0); rr(-430, -75, 860, 150, 24, '#fff', 10); text(s, 0, 4, 60, col); x.restore(); }
+const fadeOut = (t, a, b) => 1 - seg(t, a, b);
 
 // ---------- scenes ----------
 function s1(t) {
-  const z = lerp(1, 2.0, easeIn(seg(t, 0, 3)));
-  camera(540, lerp(960, 900, seg(t, 0, 3)), z); bg(PINE);
+  camera(540, lerp(960, 900, seg(t, 0, 3.5)), lerp(1, 1.8, easeInOut(seg(t, 0, 3.5)))); bg(PINE);
   tree(540, 1750, 1500, t);
-  treeEyes(540, 1000, 1, t > 1.45 && t < 1.62);
+  treeEyes(540, 1000, 1, t > 1.75 && t < 1.92);
   for (let i = 0; i < 3; i++) { const p = (t * .4 + i / 3) % 1; x.globalAlpha = (1 - p) * .6; ell(600 + p * 30, 1000 - p * 200, 20 + p * 20, 18 + p * 18, '#e9e4ec', 4); x.globalAlpha = 1; }
-  ost(t, 0, 1.5, 'Hindi engineer boyfriend ang gumawa nito.'); ost(t, 1.5, 3, "Taguan 'yan ng ninong.");
+  ost(t, 0, 3.5, 'Hindi engineer boyfriend ang gumawa nito.');
   wanted(t, 0);
 }
 function flashback(t, a, year, sepia, selfie) {
-  const lt = t - a;
   if (sepia) x.filter = 'sepia(0.85)';
   camera(); bg('#e9dcc4');
-  rr(40, 220, 1000, 1400, 20, '#fff', 10); // photo
+  rr(40, 220, 1000, 1400, 20, '#fff', 10);
   x.save(); x.beginPath(); x.rect(70, 250, 940, 1240); x.clip();
   bg('#d9c7a8'); x.fillStyle = '#bfa680'; x.fillRect(0, 1250, W, 400);
-  x.beginPath(); x.moveTo(300, 1260); x.lineTo(300, 720); x.arc(540, 720, 240, Math.PI, 0); x.lineTo(780, 1260); x.closePath(); shape('#8a6b4a'); // church door
+  x.beginPath(); x.moveTo(300, 1260); x.lineTo(300, 720); x.arc(540, 720, 240, Math.PI, 0); x.lineTo(780, 1260); x.closePath(); shape('#8a6b4a');
   ell(540, 470, 70, 70, '#e9dcc4', 8); line([540, 420, 540, 520], 10); line([500, 455, 580, 455], 10);
-  kaloy({ cx: 620, fy: 1300, s: .62, t, eyes: 'half', bend: -.35, look: [-.6, 0] });
-  adult(230, 1300, .7, { top: '#f4f1ea', t }); // priest
-  if (selfie) { adult(900, 1300, .55, { top: '#4b7bd8', phoneUp: true, t }); }
+  kaloy({ cx: 620, fy: 1300, s: .62, t, eyes: 'half', bend: -.35, look: [-.6, 0], talk: talking(t, 'Kaloy') });
+  adult(230, 1300, .7, { top: '#f4f1ea', t });
+  if (selfie) adult(900, 1300, .55, { top: '#4b7bd8', phoneUp: true, t });
   x.restore();
   text(year, 540, 1555, 90, OUT);
   x.filter = 'none';
-  screen(); bubble(330, 640, pop(t, a + .15), 'Ninong?');
+  screen(); bubble(330, 640, pop(t, a + .3), 'Ninong?');
 }
 function s2(t) {
-  if (t < 4.5) return flashback(t, 3, '1714', true);
-  if (t < 6.0) return flashback(t, 4.5, '1898', true);
-  if (t < 7.5) return flashback(t, 6.0, '2019', false, true);
+  if (t < 5.7) return flashback(t, 3.5, '1714', true);
+  if (t < 7.9) return flashback(t, 5.7, '1898', true);
+  if (t < 10.1) return flashback(t, 7.9, '2019', false, true);
   camera(); bg(PINE);
-  const flood = seg(t, 10.0, 13.2);
-  kaloy({ cx: 540, fy: 2650, s: 1.3, t, bust: true, eyes: t > 10.3 ? 'wide' : 'normal', talk: talking(t, 'Kaloy'), smoke: t > 8.6 && t < 10 ? 'heart' : null, smokeP: seg(t, 8.6, 10),
+  kaloy({ cx: 540, fy: 2650, s: 1.3, t, bust: true, eyes: t > 13.8 ? 'wide' : 'normal', talk: talking(t, 'Kaloy'), smoke: t > 11.5 && t < 13 ? 'heart' : null, smokeP: seg(t, 11.5, 13),
     rh: [200, -820], prop: (lh, rh) => { rr(rh[0] - 40, rh[1] - 150, 80, 140, 14, OUT, 6); } });
-  if (t > 8.4 && t < 8.9) { /* nod handled by head bob below */ }
-  phoneCard(540, 330, pop(t, 7.6) * (1 - seg(t, 9.8, 10)), ['13th Month Pay', '₱18,000.00 received']);
-  if (t > 9.9) { screen(); text('DEC 16 · 12:00 AM', 540, 230, 60, OUT, 0); }
-  const n = Math.floor(lerp(0, 24, easeIn(flood)));
-  for (let i = 0; i < n; i++) { screen(); card(540 + ((i * 97) % 300) - 150, 330 + (i % 16) * 52, 1, () => { rr(-380, -42, 760, 84, 24, '#fff', 6); text('Merry Christmas Ninong! 🎄', 0, 2, 40, OUT); }, ((i * 13) % 10 - 5) * .01); }
-  const cp = pop(t, 13.2); if (cp > 0) { screen(); card(540, 900, cp, () => { rr(-400, -130, 800, 260, 40, '#e8344f', 10); text('INAANAK: 312', 0, 4, 100, '#fff'); }); }
-  wanted(t, t > 15 ? 1 : 0);
+  phoneCard(540, 330, pop(t, 10.3) * fadeOut(t, 13.0, 13.3), ['13th Month Pay', '₱18,000.00 received']);
+  const n = t > 16.8 ? 0 : Math.floor(lerp(0, 8, seg(t, 13.5, 16)));
+  for (let i = 0; i < n; i++) { screen(); card(540 + ((i * 97) % 200) - 100, 300 + i * 80, 1, () => { rr(-380, -42, 760, 84, 24, '#fff', 6); text('Merry Christmas Ninong! 🎄', 0, 2, 40, OUT); }, ((i * 13) % 10 - 5) * .01); }
+  const cp = pop(t, 17.0); if (cp > 0) { screen(); card(540, 600, cp, () => { rr(-400, -130, 800, 260, 40, '#e8344f', 10); text('INAANAK: 312', 0, 4, 100, '#fff'); }); }
+  wanted(t, t > 19 ? 1 : 0);
 }
 function s3a(t) {
-  levelCard(t, S.s3a, 'TAGUAN 1/3', 'Ang Balete'); if (t < S.s3a + .8) return;
   camera(); bg(CRAN); x.fillStyle = '#b9876b'; x.fillRect(-100, 1500, 1300, 600);
   ell(780, 1520, 150, 50, '#6b4a33'); line([660, 1520, 600, 1580], 14); line([900, 1520, 960, 1580], 14);
   line([90, 1520, 90, 900], 16); line([520, 1520, 520, 900], 16);
   rr(40, 760, 540, 340, 12, '#fff7e0', 8); text('BALETE HEIGHTS', 310, 830, 54, '#e8344f'); text('Phase 2', 310, 900, 48, OUT); text('Pre-selling na!', 310, 975, 44, OUT); text('5% DP lang!', 310, 1040, 44, '#2b9e6a');
   kaloy({ cx: 800, fy: 1600, s: .85, t, eyes: 'half', look: [-.6, 0], talk: talking(t, 'Kaloy'), lh: [-160, -720], rh: [150, -760] });
-  for (let i = 0; i < 4; i++) { const p = seg(t, 20.5 + i * .2, 21.4 + i * .2); if (p > 0 && p < 1) ell(800 + 140 * .85 + i * 6, 1600 - 1150 * .85 + p * 900, 8, 8, '#9a9a9a', 0); }
-  stamp(t, 21.4, '❌ GINAWANG SUBDIVISION', '#e8344f');
-  wanted(t, t > 21.4 ? 2 : 1);
+  for (let i = 0; i < 4; i++) { const p = seg(t, 22.4 + i * .2, 23.3 + i * .2); if (p > 0 && p < 1) ell(800 + 140 * .85 + i * 6, 1600 - 1150 * .85 + p * 900, 8, 8, '#9a9a9a', 0); }
+  label('TAGUAN 1/3'); wanted(t, t > 24.8 ? 2 : 1);
 }
 function s3b(t) {
-  levelCard(t, S.s3b, 'TAGUAN 2/3', 'Simbang Gabi'); if (t < S.s3b + .8) return;
   camera(); bg('#e8c9e0'); x.fillStyle = '#9a8fb0'; x.fillRect(-100, 1550, 1300, 500);
   rr(560, 600, 460, 960, 16, '#f2e6d0'); x.beginPath(); x.moveTo(560, 610); x.lineTo(790, 380); x.lineTo(1020, 610); x.closePath(); shape('#f2e6d0');
   line([790, 420, 790, 300], 10); line([750, 340, 830, 340], 10);
   x.beginPath(); x.moveTo(700, 1560); x.lineTo(700, 1200); x.arc(790, 1200, 90, Math.PI, 0); x.lineTo(880, 1560); x.closePath(); shape('#8a6b4a');
   const whisper = talking(t, 'Kaloy');
-  kaloy({ cx: 330, fy: 1620, s: .82, t, eyes: whisper ? 'tiny' : 'normal', look: [Math.sin(t * 6) * .8, 0], lh: [-40, -1700], rh: [40, -1700], freeze: true });
+  kaloy({ cx: 330, fy: 1620, s: .82, t, eyes: whisper ? 'tiny' : 'normal', look: [Math.sin(t * 4) * .8, 0], lh: [-40, -1700], rh: [40, -1700], freeze: whisper, talk: whisper });
   line([330 - 30, 1620 - 1700 * .82, -50, 300], 7); line([330 + 30, 1620 - 1700 * .82, 1150, 260], 7); line([330, 1620 - 1700 * .82, 640, 120], 7);
-  const sniff = Math.sin(t * 10) * (t > 23.1 && t < 23.6 ? 8 : 0);
+  const sniff = Math.sin(t * 10) * (t > 26.8 && t < 27.3 ? 8 : 0);
   kid(150, 1640 + sniff, .9, { hoodie: '#7fb3e6', shirt: '#7fb3e6', lookUp: true, talk: talking(t, 'Bata'), t });
-  stamp(t, 30.0, '❌ NAAMOY', '#e8344f');
-  wanted(t, t > 30 ? 3 : 2);
+  label('TAGUAN 2/3'); wanted(t, t > 34.2 ? 3 : 2);
 }
 function s3c(t) {
-  levelCard(t, S.s3c, 'TAGUAN 3/3', 'Ang 80-ft Mall Tree'); if (t < S.s3c + .8) return;
-  const shake = t > 34.8 && t < 35.3 ? Math.sin(t * 80) * 10 : 0;
+  const shake = t > 39.4 && t < 39.9 ? Math.sin(t * 80) * 10 : 0;
   camera(540, 960, 1, shake, 0); bg(CRAN); x.fillStyle = '#e9dfd2'; x.fillRect(-100, 1600, 1300, 500);
   tree(540, 1600, 1350, t);
-  // Kaloy inside the hollow: eyes + mustache + parol on head
   x.save(); x.beginPath(); x.ellipse(540, 925, 216, 189, 0, 0, Math.PI * 2); x.clip();
-  kaloy({ cx: 540, fy: 925 + 1250 * .6, s: .6, t, bust: true, eyes: t > 34.8 && t < 35.6 ? 'wide' : 'normal', look: [-.5, .5], talk: talking(t, 'Kaloy') || talking(t, 'Puno'), glow: true, hat: false, parolHead: true });
+  kaloy({ cx: 540, fy: 925 + 1250 * .6, s: .6, t, bust: true, eyes: t > 39.4 && t < 40.4 ? 'wide' : 'normal', look: [-.5, .5], talk: talking(t, 'Kaloy') || talking(t, 'Puno'), glow: true, hat: false, parolHead: true });
   x.restore();
-  const frozen = t > 35.0;
+  const frozen = t > 39.6;
   adult(170, 1750, .7, { hair: 'long', top: '#f7a8c0', phoneUp: !frozen, lookUp: frozen, shock: frozen, talk: talking(t, 'Girl'), t });
   adult(330, 1750, .75, { top: '#4b7bd8', lookUp: frozen, shock: frozen, t });
-  stamp(t, 38.2, '✅ ...for now', '#2b9e6a');
-  wanted(t, t > 38.2 ? 4 : 3);
+  label('TAGUAN 3/3'); wanted(t, t > 43.2 ? 4 : 3);
 }
 function s4(t) {
   camera(); bg('#2d5a44');
   tree(540, 1300, 1150, t);
   x.save(); x.beginPath(); x.ellipse(540, 725, 184, 161, 0, 0, Math.PI * 2); x.clip();
-  const frozen = t > 45.2;
-  kaloy({ cx: 540, fy: 725 + 1250 * .5, s: .5, t, bust: true, eyes: frozen ? 'tiny' : 'wide', freeze: frozen, glow: true, hat: false, talk: talking(t, 'Kaloy'), smoke: frozen ? 'peso' : null, smokeP: seg(t, 45.2, 46.6) });
+  const frozen = t > 53.0;
+  kaloy({ cx: 540, fy: 725 + 1250 * .5, s: .5, t, bust: true, eyes: frozen ? 'tiny' : 'wide', freeze: frozen, glow: true, hat: false, talk: talking(t, 'Kaloy'), smoke: frozen ? 'peso' : null, smokeP: seg(t, 53.0, 54.6) });
   x.restore();
-  const surge = easeOut(seg(t, 39.2, 41));
+  const surge = easeOut(seg(t, 44.6, 46.4));
   for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const kx = 40 + i * 125 + (r % 2) * 60, ky = lerp(2300, 1450 + r * 140, surge);
     kid(kx, ky, .55, { shirt: ['#e8577a', '#4b7bd8', '#f6c453', '#7fb3e6', '#2b9e6a'][(i + r) % 5], armsUp: true, mouth: 'open', t, hair: '#2b2233' }); }
-  const QR = [[40.8, 230, 1180, 'GCASH LANG PO NINONG 🙏', '#fff7e0'], [41.6, 820, 1130, 'Shout out kita pag ₱500 pataas', '#ffd0e0'], [42.4, 520, 1260, 'PAMASKO 2026 · Net 30 · Late fee: tampo', '#e7f0ff']];
-  QR.forEach(([a, qx, qy, s, col]) => card(qx, qy, pop(t, a) * (1 + Math.sin(t * 8 + qx) * .03), () => { rr(-200, -130, 400, 260, 16, col, 8); rr(-70, -110, 140, 140, 6, '#fff', 5);
-    for (let k = 0; k < 16; k++) if ((k * 7 + 3) % 3) rr(-62 + (k % 4) * 32, -102 + Math.floor(k / 4) * 32, 26, 26, 2, OUT, 0); wrap(s, 30, 370).forEach((l, i) => text(l, 0, 70 + i * 34, 30, OUT)); }, (qx - 540) * .0003));
-  const JC = [[43.4, 'Kaloy!! Ninong ka rin pala ng anak ko 🥰'], [44.0, 'Di ko maalala kailan, pero sure ako ninong ka.'], [44.6, 'Tsaka pahiram na rin pala 2k, sa 30 😊']];
-  screen(); if (t > 43.3 && t < 49) { rr(140, 250, 520, 60, 20, '#4b7bd8', 0); text('Messenger · Jomar', 400, 281, 34, '#fff'); }
-  JC.forEach(([a, s], k) => card(540, 380 + k * 120, pop(t, a) * (t < 49 ? 1 : 0), () => { const ls = wrap(s, 38, 820); const h = ls.length * 46 + 30; rr(-450, -h / 2, 900, h, 30, '#e9e4f5', 6); ls.forEach((l, i) => text(l, -420, -h / 2 + 38 + i * 46, 38, OUT, 0, 'left', 500)); }));
-  ost(t, 39.0, 40.6, '⚠️ WANTED LEVEL: MAX ⚠️', 300, 56, '#ffe36b');
-  wanted(t, 5, true);
+  // one QR placard, then Jomar's chat (one thing at a time)
+  card(540, 1150, pop(t, 46.6) * fadeOut(t, 49.0, 49.3), () => { rr(-300, -200, 600, 400, 18, '#fff7e0', 9); rr(-110, -170, 220, 220, 8, '#fff', 6);
+    for (let k = 0; k < 25; k++) if ((k * 7 + 2) % 3) rr(-100 + (k % 5) * 41, -160 + Math.floor(k / 5) * 41, 36, 36, 3, OUT, 0); text('GCASH LANG PO NINONG 🙏', 0, 130, 42, OUT); });
+  const JC = [[49.4, 'Kaloy!! Ninong ka rin pala ng anak ko 🥰'], [50.6, 'Tsaka pahiram na rin pala 2k, sa 30 😊']];
+  JC.forEach(([a, s], k) => { screen(); card(540, 420 + k * 150, pop(t, a) * fadeOut(t, 53.0, 53.3), () => { const ls = wrap(s, 42, 760); const h = ls.length * 52 + 34; rr(-430, -h / 2, 860, h, 30, '#e9e4f5', 7);
+    ell(-380, 0, 36, 36, '#9fc3f5', 5); text('J', -380, 2, 36, '#fff'); ls.forEach((l, i) => text(l, -320, -h / 2 + 42 + i * 52, 42, OUT, 0, 'left', 500)); }); });
+  wanted(t, 5, t < 47);
 }
-function topOfTree(t, o = {}) { // Kaloy sitting at the very top beside the star
-  tree(540, 2600, 1500, t, false);
-  kaloy({ cx: 560, fy: 1820, s: .85, t, bust: true, ...o });
-}
+function topOfTree(t, o = {}) { tree(540, 2600, 1500, t, false); kaloy({ cx: 560, fy: 1820, s: .85, t, bust: true, ...o }); }
 function s5(t) {
-  const L = t - S.s5;
+  const L = t - S.s5, stuffing = L > 4.4 && L < 5.6;
   camera(); bg(LAV);
-  const ears = L > 4 && L < 5.2, stuffing = L > 5.2 && L < 6.0;
-  topOfTree(t, { eyes: L > 6.4 ? 'half' : 'normal', look: L > 6.4 ? [0, 0] : [-.4, .4], talk: talking(t, 'Kaloy'), parol: ears,
-    lh: ears ? [-150, -1260] : [-190, -760], rh: ears ? [150, -1260] : [stuffing ? 120 + Math.sin(t * 20) * 40 : 190, -760] });
+  topOfTree(t, { eyes: L > 6.4 ? 'half' : 'normal', look: L > 6.4 ? [0, 0] : [-.4, .4], talk: talking(t, 'Kaloy'), lh: [-190, -760], rh: [stuffing ? 120 + Math.sin(t * 14) * 40 : 190, -760] });
   star(860, 1040, 90, GOLD, 8);
   for (let i = 0; i < 8; i++) rr(90 + i * 120, 1700, 100, 70, 8, '#e8344f', 6);
-  card(540, 420, pop(t, S.s5 + .2) * (1 - seg(L, 2.2, 2.4)), () => { rr(-330, -200, 660, 400, 40, '#3b3f5c', 10); rr(-290, -160, 580, 150, 14, '#c9e8c2', 6);
-    text(L < 1.0 ? '18,000 ÷ 312' : '= ₱57.69', 260, -86, 66, OUT, 0, 'right'); for (let k = 0; k < 8; k++) rr(-280 + (k % 4) * 145, 20 + Math.floor(k / 4) * 85, 120, 66, 12, '#cbbfe0', 5); });
-  ost(t, S.s5 + 1.6, S.s5 + 2.4, '= 1 Yakult + ½ Chuckie', 700, 56, '#fff7c2');
-  ['312 ka na, wala ka pang asawa?', 'Pumayat ka! Puro ka puyat?', "Bakit 'di ka na lang maging engineer boyfriend?"].forEach((s, k) => {
-    const a = S.s5 + 2.4 + k * .6; screen(); card(540, 360 + k * 150, pop(t, a) * (1 - seg(L, 4.6, 4.8)), () => { const ls = wrap(s, 40, 760); const h = ls.length * 48 + 34; rr(-420, -h / 2, 840, h, 30, '#ffd0e0', 7); ell(-380, -h / 2 + 6, 34, 34, '#f6c453', 5); text('T', -380, -h / 2 + 8, 34, OUT); ls.forEach((l, i) => text(l, -330, -h / 2 + 40 + i * 48, 40, OUT, 0, 'left', 500)); });
-  });
-  card(540, 500, pop(t, S.s5 + 6.1) * (1 - seg(L, 9.5, 9.8)), () => { rr(-360, -110, 720, 220, 10, '#fffbe8', 8); text('IOU ₱50', 0, -40, 70, '#e8344f'); text('– Ninong Kaloy (Pasko 2027)', 0, 40, 42, OUT, 0, 'center', 500); }, -.05);
-  ost(t, S.s5 + 11.8, S.s5 + 15, 'Natira: ₱0.00 · Tabako: 1 (huling stick)', 330, 46, '#fff');
-  wanted(t, 5, L > 12 && Math.floor(t * 8) % 3 === 0);
+  card(540, 480, pop(t, S.s5 + .4) * fadeOut(L, 4.0, 4.3), () => { rr(-340, -230, 680, 460, 40, '#3b3f5c', 10); rr(-300, -190, 600, 170, 14, '#c9e8c2', 6);
+    text(L < 1.6 ? '18,000 ÷ 312' : '₱57.69', 270, -105, 72, OUT, 0, 'right');
+    if (L > 1.6) text('bawat inaanak', 270, -45, 34, '#3b3f5c', 0, 'right', 500);
+    if (L > 2.4) text('= 1 Yakult + ½ Chuckie', 0, 110, 48, '#FFD84D'); });
+  card(540, 480, pop(t, S.s5 + 5.8) * fadeOut(L, 8.6, 8.9), () => { rr(-360, -110, 720, 220, 10, '#fffbe8', 8); text('IOU ₱50', 0, -40, 70, '#e8344f'); text('– Ninong Kaloy (Pasko 2027)', 0, 40, 42, OUT, 0, 'center', 500); }, -.05);
+  wanted(t, 5);
 }
 function s6(t) {
   const L = t - S.s6;
-  camera(540, lerp(1150, 1080, seg(L, 0, 15.8)), lerp(1, 1.25, easeInOut(seg(L, 0, 15.8)))); bg(NAVY);
-  const drop = seg(L, 7.2, 7.9);
-  topOfTree(t, { eyes: L > 6.8 ? 'sad' : 'half', look: [-.6, .5], talk: talking(t, 'Kaloy'), cigarDrop: drop > 0 ? drop : 0, tear: seg(L, 7.6, 9.5), lh: [-210, -900], rh: [-120, -840] });
-  const climb = easeOut(seg(L, .8, 2.3));
-  kid(250, lerp(2300, 1600, climb), .85, { pigtails: true, dress: '#e8344f', blush: true, talk: talking(t, 'Ising'), lookUp: true, t });
-  card(360, 1020, pop(t, S.s6 + 2.3) * .8, () => { rr(-140, -110, 280, 220, 8, '#fff', 7); [-50, 50].forEach(px => { ell(px, -40, 22, 22, null, 5); line([px, -18, px, 50], 5); line([px, 50, px - 20, 90], 5); line([px, 50, px + 20, 90], 5); }); line([-50, 10, 50, 10], 5, '#e8344f'); text('Ninong ko', 0, -85, 30, '#4b7bd8'); }, .06);
+  camera(540, lerp(1150, 1080, seg(L, 0, 17)), lerp(1, 1.2, easeInOut(seg(L, 0, 17)))); bg(NAVY);
+  const drop = seg(L, 7.8, 8.5);
+  topOfTree(t, { eyes: L > 7.4 ? 'sad' : 'half', look: [-.6, .5], talk: talking(t, 'Kaloy'), cigarDrop: drop > 0 ? drop : 0, tear: seg(L, 8.2, 10), lh: [-210, -900], rh: [-120, -840] });
+  kid(250, lerp(2300, 1600, easeOut(seg(L, .8, 2.6))), .85, { pigtails: true, dress: '#e8344f', blush: true, talk: talking(t, 'Ising'), lookUp: true, t });
+  card(360, 1020, pop(t, S.s6 + 2.6) * .8, () => { rr(-140, -110, 280, 220, 8, '#fff', 7); [-50, 50].forEach(px => { ell(px, -40, 22, 22, null, 5); line([px, -18, px, 50], 5); line([px, 50, px - 20, 90], 5); line([px, 50, px + 20, 90], 5); }); line([-50, 10, 50, 10], 5, '#e8344f'); text('Ninong ko', 0, -85, 30, '#4b7bd8'); }, .06);
 }
 function s7(t) {
   const L = t - S.s7;
-  if (L < 3.3) { // close-up on Ising, QR reveal
+  if (L < 3.8) {
     camera(); bg(PINE);
     kid(460, 1950, 2.6, { pigtails: true, dress: '#e8344f', blush: true, talk: talking(t, 'Ising'), t });
-    card(830, 1180, pop(t, S.s7 + .6) * .65, () => { rr(-220, -260, 440, 520, 20, '#e7f0ff', 9); rr(-150, -200, 300, 300, 8, '#fff', 6); for (let k = 0; k < 25; k++) if ((k * 7 + 2) % 3) rr(-140 + (k % 5) * 56, -190 + Math.floor(k / 5) * 56, 50, 50, 3, OUT, 0); text('GCASH LANG PO', 0, 180, 44, OUT); });
+    card(830, 1180, pop(t, S.s7 + .8) * .65, () => { rr(-220, -260, 440, 520, 20, '#e7f0ff', 9); rr(-150, -200, 300, 300, 8, '#fff', 6); for (let k = 0; k < 25; k++) if ((k * 7 + 2) % 3) rr(-140 + (k % 5) * 56, -190 + Math.floor(k / 5) * 56, 50, 50, 3, OUT, 0); text('GCASH LANG PO', 0, 180, 44, OUT); });
     return;
   }
-  const back = easeInOut(seg(L, 4.6, 6.0));
+  const back = easeInOut(seg(L, 5.2, 6.8));
   camera(540, lerp(1000, 960, back), lerp(1.4, 1, back)); bg(PINE);
   tree(540, 1750, 1500, t);
   x.save(); x.beginPath(); x.ellipse(540, 1000, 240, 210, 0, 0, Math.PI * 2); x.clip();
   if (back < 1) { x.globalAlpha = 1 - back; kaloy({ cx: 540, fy: 1000 + 1250 * .62 * (1 - back * .2), s: .62 * (1 - back * .3), t, bust: true, eyes: 'tiny', freeze: true, hat: false, glow: true }); x.globalAlpha = 1; }
   x.restore();
-  if (back > .6) treeEyes(540, 1000, 1, L > 8.0 && L < 8.17);
-  ost(t, S.s7 + 7.6, S.s8, 'Hindi engineer boyfriend ang gumawa nito.');
-  wanted(t, 5, L < 5.5);
+  if (back > .6) treeEyes(540, 1000, 1, L > 9.0 && L < 9.17);
+  ost(t, S.s7 + 8.5, S.s8, 'Hindi engineer boyfriend ang gumawa nito.');
+  wanted(t, 5);
 }
 function s8(t) {
   const L = t - S.s8;
-  if (L < 6.8) { // peeking half face with FOLLOW phone
+  if (L < 7.2) {
     camera(); bg(PINE); tree(1100, 1900, 1900, t, false);
-    x.save(); x.beginPath(); x.rect(-100, 0, 1300, 1920); x.clip();
     kaloy({ cx: 900, fy: 2500, s: 1.2, t, bust: true, eyes: 'normal', look: [-1, 0], talk: talking(t, 'Kaloy'), lh: [-300, -1180], prop: (lh) => { rr(lh[0] - 110, lh[1] - 230, 220, 380, 30, OUT, 8); rr(lh[0] - 90, lh[1] - 200, 180, 300, 20, '#fff', 0); rr(lh[0] - 75, lh[1] - 20, 150, 60, 30, '#e8344f', 0); text('FOLLOW', lh[0], lh[1] + 10, 34, '#fff'); } });
-    x.restore();
-    ost(t, S.s8 + .9, S.s8 + 6.8, 'I-tag mo si Ninong. Alam namin kung saan siya nagtatago 🎄👀', 320, 46);
     return;
   }
-  if (L > 14) { camera(); bg('#000'); screen(); const p = pop(t, S.s8 + 14.1); card(540, 900, p, () => { text('NEXT: Ep 3', 0, -70, 80, '#FFD84D'); wrap('Exchange Gift: ₱100 ang budget, iPhone ang wishlist', 54, 900).forEach((l, i) => text(l, 0, 30 + i * 66, 54, '#fff')); }); return; }
-  // post-credits inside the tree
+  if (L > 14.8) { camera(); bg('#000'); screen(); card(540, 900, pop(t, S.s8 + 15.0), () => { text('NEXT: Ep 3', 0, -70, 80, '#FFD84D'); wrap('Exchange Gift: ₱100 ang budget, iPhone ang wishlist', 54, 900).forEach((l, i) => text(l, 0, 30 + i * 66, 54, '#fff')); }); return; }
   camera(); bg('#163323'); for (let i = 0; i < 40; i++) ell((i * 173) % 1100, (i * 311) % 1900, 60, 40, '#1f4a33', 0);
-  const down = L > 12.4;
+  const down = L > 13.2;
   kaloy({ cx: 300, fy: 2300, s: .95, t, bust: true, eyes: down ? 'wide' : 'normal', look: down ? [.2, 1] : [1, 0], talk: talking(t, 'Kaloy'), glow: true, hat: true });
   badong(780, 1750, .95, { t, talk: talking(t, 'Badong'), envelope: true, look: down ? [0, 1] : [-1, 0] });
-  if (L > 12.4) jomar(540, lerp(2200, 1750, easeOut(seg(L, 12.4, 12.8))), 1.2, t);
+  if (down) jomar(540, lerp(2200, 1750, easeOut(seg(L, 13.4, 13.8))), 1.2, t);
 }
 
 window.render = t => {
@@ -416,43 +388,23 @@ window.render = t => {
   if (t < S.s2) s1(t); else if (t < S.s3a) s2(t); else if (t < S.s3b) s3a(t); else if (t < S.s3c) s3b(t); else if (t < S.s4) s3c(t);
   else if (t < S.s5) s4(t); else if (t < S.s6) s5(t); else if (t < S.s7) s6(t); else if (t < S.s8) s7(t); else s8(t);
   captions(t);
-  if (t > S.s6 - .2 && t < S.s6 + .1) { screen(); x.fillStyle = '#fff'; x.globalAlpha = 1 - seg(t, S.s6 - .2, S.s6 + .1); x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
+  for (const b of FADES) { const a = 1 - Math.abs(t - b) / .3; if (a > 0) { screen(); x.globalAlpha = a * .9; x.fillStyle = OUT; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } }
 };
 window.frame = t => { render(t); return c.toDataURL('image/jpeg', .92); };
 
-// ---------- synth SFX ----------
+// ---------- a few soft sound effects (no music) ----------
 window.sfx = async () => {
   const SR = 44100, ac = new OfflineAudioContext(1, Math.ceil(SR * T), SR);
-  const env = (g, v, w, d) => { g.gain.setValueAtTime(v, w); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
-  const tone = (w, f, d, type = 'sine', v = .12, f2) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d); o.connect(g).connect(ac.destination); o.start(w); o.stop(w + d + .05); };
-  const noise = (w, d, v = .2, fq = 1200, fq2) => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1;
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.setValueAtTime(fq, w); if (fq2) f.frequency.exponentialRampToValueAtTime(fq2, w + d); env(g, v, w, d); s.connect(f).connect(g).connect(ac.destination); s.start(w); };
+  const env = (g, v, w, d) => { g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + .01); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
+  const tone = (w, f, d, type = 'sine', v = .1, f2) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d); o.connect(g).connect(ac.destination); o.start(w); o.stop(w + d + .05); };
   const FX = {
-    ting: w => { [2637, 3136, 3951, 5274].forEach((f, k) => tone(w + k * .02, f, .6, 'sine', .06)); noise(w, .15, .05, 7000); },
-    bell: w => { [220, 440, 554, 660].forEach((f, k) => tone(w, f, 2.2, 'sine', [.18, .1, .05, .04][k])); },
-    msg: w => { tone(w, 900, .07, 'sine', .12, 1400); tone(w + .07, 1500, .1, 'sine', .08); },
-    star: w => { tone(w, 1046, .12, 'square', .05); tone(w + .1, 1568, .4, 'square', .05); },
-    level: w => [523, 659, 784, 1046].forEach((f, k) => tone(w + k * .09, f, .12, 'square', .05)),
-    cricket: w => { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) tone(w + r * .5 + k * .07, 4300, .05, 'sine', .035); },
-    siren: w => { for (let k = 0; k < 8; k++) tone(w + k * .22, k % 2 ? 960 : 720, .21, 'square', .045); },
-    jingle: w => [[659, .25], [659, .25], [659, .5], [659, .25], [659, .25], [659, .5], [659, .25], [784, .25], [523, .35], [587, .15], [659, .9]].reduce((tt, [f, d]) => { tone(w + tt, f, d, 'triangle', .07); tone(w + tt, f / 2, d, 'sine', .04); return tt + d; }, 0),
-    beep: w => tone(w, 1800, .06, 'square', .04),
-    scribble: w => { for (let k = 0; k < 10; k++) noise(w + k * .12, .08, .05, 2600 + (k % 3) * 800); },
-    scratch: w => { noise(w, .28, .3, 3500, 500); tone(w, 320, .28, 'sawtooth', .08, 70); },
-    musicbox: w => [1568, 1318, 1046].forEach((f, k) => { tone(w + k * .7, f, 1.4, 'triangle', .07); tone(w + k * .7, f * 2, .6, 'sine', .02); }),
-    rustle: w => noise(w, .5, .12, 2000, 900),
-    dun: w => { tone(w, 110, .3, 'sawtooth', .1); tone(w + .32, 104, .3, 'sawtooth', .1); tone(w + .64, 92, 1, 'sawtooth', .12); },
-    wah: w => { tone(w, 330, .35, 'sawtooth', .06, 300); tone(w + .38, 300, .7, 'sawtooth', .06, 190); },
-    pop: w => tone(w, 500, .1, 'sine', .15, 1300),
+    ting: w => [1568, 2093, 2637].forEach((f, k) => tone(w + k * .03, f, .7, 'sine', .05)),
+    pop: w => tone(w, 520, .09, 'sine', .1, 1100),
+    msg: w => { tone(w, 880, .06, 'sine', .07, 1320); tone(w + .06, 1320, .08, 'sine', .05); },
+    chime: w => { tone(w, 1046, .3, 'sine', .07); tone(w + .08, 1568, .5, 'sine', .06); },
   };
-  const cues = [[1.45, 'ting'], [3.1, 'bell'], [4.6, 'bell'], [6.1, 'bell'], [7.6, 'msg'], [13.2, 'pop'], [15.0, 'star'],
-    [S.s3a, 'level'], [19, 'cricket'], [21.4, 'star'], [S.s3b, 'level'], [30.0, 'star'], [S.s3c, 'level'], [38.2, 'star'],
-    [39.0, 'siren'], [40.8, 'pop'], [41.6, 'pop'], [42.4, 'pop'], [43.4, 'msg'], [44.0, 'msg'], [44.6, 'msg'], [42.8, 'jingle'],
-    [S.s5 + .2, 'beep'], [S.s5 + .4, 'beep'], [S.s5 + .6, 'beep'], [S.s5 + .8, 'beep'], [S.s5 + 2.4, 'pop'], [S.s5 + 3.0, 'pop'], [S.s5 + 3.6, 'pop'], [S.s5 + 6.1, 'scribble'], [S.s6 - .2, 'scratch'],
-    [S.s6 + 1.0, 'musicbox'], [S.s6 + 8.0, 'musicbox'],
-    [S.s7 + .6, 'pop'], [S.s7 + 3.3, 'siren'], [S.s7 + 8.0, 'ting'],
-    [S.s8 + 6.9, 'rustle'], [S.s8 + 12.4, 'msg'], [S.s8 + 13.1, 'dun'], [S.s8 + 14.2, 'wah']];
-  for (let i = 0; i < 24; i++) cues.push([10 + 3.2 * Math.pow(i / 24, .6), 'msg']);
+  const cues = [[1.75, 'ting'], [10.3, 'pop'], [13.5, 'msg'], [14.4, 'msg'], [15.3, 'msg'], [17.0, 'pop'], [19.0, 'chime'], [24.8, 'chime'], [34.2, 'chime'], [43.2, 'chime'],
+    [46.6, 'pop'], [49.4, 'msg'], [50.6, 'msg'], [S.s5 + .4, 'pop'], [S.s5 + 5.8, 'pop'], [S.s6 + 2.6, 'pop'], [S.s7 + .8, 'pop'], [S.s7 + 3.8, 'chime'], [S.s7 + 9.0, 'ting'], [S.s8 + 13.4, 'msg']];
   for (const [tm, n] of cues) FX[n](tm);
   const d = (await ac.startRendering()).getChannelData(0);
   let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));

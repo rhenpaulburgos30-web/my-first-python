@@ -35,7 +35,7 @@ for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^line(\w+)\.wav
   fs.writeFileSync(sfx, Buffer.concat([hdr, pcm]));
 
   const args = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.jpg'), '-i', sfx];
-  let fc = '[1:a]volume=0.55,aformat=channel_layouts=stereo[s];';
+  let fc = '[1:a]volume=0.45,aformat=channel_layouts=stereo[s];';
   voice.forEach(([s, n], k) => { args.push('-i', here(`vo/line${n}.wav`)); fc += `[${k + 2}:a]adelay=${Math.round(s * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
   fc += '[s]' + voice.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${voice.length + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]`;
   args.push('-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', here('kaloy.mp4'));

@@ -384,28 +384,51 @@ window.frame = t => { render(t); return c.toDataURL('image/jpeg', .92); };
 
 // ---------- a few soft sound effects (no music) ----------
 window.sfx = async () => {
-  const SR = 44100, ac = new OfflineAudioContext(1, Math.ceil(SR * T), SR);
-  const env = (g, v, w, d) => { g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + .01); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
-  const tone = (w, f, d, type = 'sine', v = .1, f2) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d); o.connect(g).connect(ac.destination); o.start(w); o.stop(w + d + .05); };
-  const noise = (w, d, v = .1, fq = 1200) => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = fq; env(g, v, w, d); s.connect(f).connect(g).connect(ac.destination); s.start(w); };
-  const bed = (w, d, v, fq, q = 1) => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1;
-    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q;
-    g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + .6); g.gain.setValueAtTime(v, w + d - .6); g.gain.linearRampToValueAtTime(0, w + d); s.connect(f).connect(g).connect(ac.destination); s.start(w); };
-  bed(S.s2, S.s3a - S.s2, .03, 160, .7); // office hum
-  for (let k = 0; k < 9; k++) { const w = S.s5a + .5 + k * .7; tone(w, 2800 + (k % 3) * 400, .08, 'sine', .02, 3600); tone(w + .1, 3200, .06, 'sine', .015, 2600); } // dawn birds
-  for (let r = 0; r < 10; r++) for (let k = 0; k < 3; k++) tone(S.s5c + .3 + r * .75 + k * .07, 4300, .04, 'sine', .012); // night crickets
+  const SR = 44100, ac = new OfflineAudioContext(1, Math.ceil(SR * T), SR), out = ac.destination;
+  const env = (g, v, w, d, atk = .01) => { g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + atk); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
+  const lp = (fq) => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fq; f.connect(out); return f; };
+  const tone = (w, f, d, type = 'sine', v = .1, f2, cut = 12000, atk = .01) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d, atk); o.connect(g).connect(lp(cut)); o.start(w); o.stop(w + d + .05); };
+  const noiseBuf = d => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1; return b; };
+  const noise = (w, d, v = .1, fq = 1200, fq2, type = 'bandpass', atk = .01) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(d); f.type = type; f.frequency.setValueAtTime(fq, w); if (fq2) f.frequency.exponentialRampToValueAtTime(fq2, w + d); env(g, v, w, d, atk); s.connect(f).connect(g).connect(out); s.start(w); };
+  const pad = (w, d, freqs, v, cut = 1400, atk = 1.5, rel = 1.5) => freqs.forEach(f => [-4, 0, 4].forEach(dt => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt * 3;
+    g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + atk); g.gain.setValueAtTime(v, w + d - rel); g.gain.linearRampToValueAtTime(0, w + d); o.connect(g).connect(lp(cut)); o.start(w); o.stop(w + d + .1); }));
+  const bed = (w, d, v, fq, q = 1) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(d); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q;
+    g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + .6); g.gain.setValueAtTime(v, w + d - .6); g.gain.linearRampToValueAtTime(0, w + d); s.connect(f).connect(g).connect(out); s.start(w); };
   const FX = {
-    ting: w => [1568, 2093, 2637].forEach((f, k) => tone(w + k * .03, f, .7, 'sine', .05)),
-    ding: w => { tone(w, 1320, .25, 'sine', .08); tone(w + .1, 1760, .5, 'sine', .07); },
+    ting: w => [1568, 2093, 2637, 3136].forEach((f, k) => tone(w + k * .04, f, .9, 'sine', .05)),
+    sparkle: w => { for (let k = 0; k < 7; k++) tone(w + k * .05, 2000 + k * 380, .35, 'sine', .03); },
+    ding: w => { tone(w, 1320, .3, 'sine', .08); tone(w + .1, 1760, .6, 'sine', .07); },
     pop: w => tone(w, 520, .09, 'sine', .1, 1100),
-    kaching: w => { tone(w, 2600, .08, 'sine', .05); tone(w + .07, 3520, .4, 'sine', .07); },
-    door: w => { tone(w, 784, .5, 'sine', .08); tone(w + .4, 622, .7, 'sine', .08); },
+    kaching: w => { noise(w, .05, .08, 6000); tone(w + .05, 3520, .5, 'sine', .07); tone(w + .05, 4400, .4, 'sine', .04); },
+    door: w => { tone(w, 784, .6, 'sine', .08); tone(w + .45, 622, .8, 'sine', .08); },
     msg: w => { tone(w, 880, .06, 'sine', .07, 1320); tone(w + .06, 1320, .08, 'sine', .05); },
-    crack: w => noise(w, .25, .12, 2500),
+    whoosh: w => noise(w, .32, .16, 400, 4000, 'bandpass', .12),
+    boom: w => { tone(w, 110, 1.4, 'sine', .45, 38); noise(w, .35, .12, 300, 80, 'lowpass'); },
+    thud: w => { tone(w, 150, .35, 'sine', .3, 60); noise(w, .1, .08, 700); },
+    womp: w => { tone(w, 233, .45, 'sawtooth', .07, 220, 900); tone(w + .5, 220, .45, 'sawtooth', .07, 207, 900); tone(w + 1.0, 196, 1.1, 'sawtooth', .08, 175, 800); },
+    heart: w => { for (let k = 0; k < 3; k++) { tone(w + k * .75, 70, .18, 'sine', .45, 45); tone(w + k * .75 + .22, 62, .2, 'sine', .32, 40); } },
+    ghost: w => noise(w, 1.0, .07, 600, 2400, 'bandpass', .4),
+    cricket: w => { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) tone(w + r * .55 + k * .07, 4300, .05, 'sine', .03); },
+    crack: w => { noise(w, .3, .25, 3000); for (let k = 0; k < 6; k++) tone(w + .08 + k * .07, 2500 + (k * 613) % 1800, .15, 'sine', .03); },
+    sizzle: w => noise(w, 2.4, .035, 5000, 4000, 'highpass', .3),
+    choir: w => pad(w, 3.4, [392, 494, 587, 784], .018, 2600, 1.0, 1.4),
+    riser: w => { noise(w, 1.2, .1, 300, 5000, 'bandpass', 1.0); tone(w, 300, 1.2, 'sine', .05, 900, 12000, 1.0); },
   };
-  const cues = [[0.2, 'ting'], [6.6, 'ding'], [7.4, 'ding'], [19.4, 'kaching'], [22.2, 'pop'], [23.8, 'kaching'], [27.8, 'kaching'],
-    ...BILLS.map(b => [b[2], 'pop']), [35.4, 'door'], [38.5, 'pop'], [44.3, 'pop'], [46.2, 'msg'], [47.2, 'msg'], [59.8, 'pop'],
-    [64.3, 'pop'], [67.0, 'crack'], [67.4, 'pop'], [68.0, 'pop'], [91.4, 'ding'], [93.0, 'ting'], [103.2, 'msg']];
+  // quiet ambience (not music)
+  bed(S.s2, S.s3a - S.s2, .03, 160, .7);
+  for (let k = 0; k < 9; k++) { const w = S.s5a + .5 + k * .7; tone(w, 2800 + (k % 3) * 400, .08, 'sine', .02, 3600); tone(w + .1, 3200, .06, 'sine', .015, 2600); }
+  for (let r = 0; r < 10; r++) for (let k = 0; k < 3; k++) tone(S.s5c + .3 + r * .75 + k * .07, 4300, .04, 'sine', .012);
+  // emotional beds: sad hum after the piggy bank, warm swell under the lesson that drops out before the last line
+  pad(68.4, 5.4, [146.8, 174.6, 220], .016, 700, 1.5, 1.2);
+  pad(75.0, 10.2, [130.8, 196, 261.6, 329.6], .017, 1100, 3.0, 1.0);
+  const cues = [[0.2, 'ting'], [3.3, 'boom'], [6.6, 'ding'], [7.4, 'ding'], [8.0, 'choir'], [8.1, 'sparkle'],
+    [19.4, 'kaching'], [22.2, 'womp'], [23.8, 'kaching'], [24.0, 'sparkle'], [27.8, 'kaching'], [28.0, 'sizzle'],
+    ...BILLS.flatMap(b => [[b[2], 'thud'], [b[2] + .05, 'ghost']]), [35.4, 'door'], [38.5, 'pop'], [44.3, 'womp'],
+    [46.2, 'msg'], [47.2, 'msg'], [56.3, 'cricket'],
+    [59.8, 'boom'], [60.0, 'heart'], [64.3, 'pop'], [67.0, 'crack'], [67.0, 'boom'], [67.4, 'pop'], [68.0, 'pop'],
+    [84.6, 'sparkle'], [88.0, 'sparkle'], [90.4, 'pop'], [91.4, 'ding'], [91.8, 'heart'], [93.0, 'ting'], [93.0, 'sparkle'],
+    [103.2, 'msg'], [104.0, 'ghost'], [104.1, 'womp'],
+    ...WHIPS.map(b => [b - .16, 'whoosh'])];
   for (const [tm, n] of cues) FX[n](tm);
   const d = (await ac.startRendering()).getChannelData(0);
   let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));

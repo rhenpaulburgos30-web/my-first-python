@@ -19,7 +19,7 @@ for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^lip(\w+)\.json
   const T = await page.evaluate(() => window.TOTAL);
   fs.mkdirSync(path.join(work, 'frames'), { recursive: true });
   const ts = times ? times.split(',').map(Number) : [...Array(Math.round(T * FPS)).keys()].map(i => i / FPS);
-  for (let i = 0; i < ts.length; i++) {
+  if (times || !process.env.REUSE_FRAMES) for (let i = 0; i < ts.length; i++) { // REUSE_FRAMES=1: keep frames already in <workdir>, redo only audio
     const url = await page.evaluate(t => window.frame(t), ts[i]);
     const name = times ? `t${ts[i]}.jpg` : path.join('frames', `f${String(i).padStart(4, '0')}.jpg`);
     fs.writeFileSync(path.join(work, name), Buffer.from(url.split(',')[1], 'base64'));
@@ -37,7 +37,7 @@ for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^lip(\w+)\.json
   fs.writeFileSync(sfx, Buffer.concat([hdr, pcm]));
 
   const args = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.jpg'), '-i', sfx];
-  let fc = '[1:a]volume=0.45,aformat=channel_layouts=stereo[s];';
+  let fc = '[1:a]volume=0.6,aformat=channel_layouts=stereo[s];';
   voice.forEach(([s, n], k) => { args.push('-i', here(`vo/line${n}.wav`)); fc += `[${k + 2}:a]adelay=${Math.round(s * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
   fc += '[s]' + voice.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${voice.length + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]`;
   args.push('-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', here('pasko.mp4'));

@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "soundFile": "/home/user/my-first-python/badong_pasko/vo/line14.wav",
+    "duration": 5.29
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.18, "value": "B" },
+    { "start": 0.18, "end": 0.25, "value": "C" },
+    { "start": 0.25, "end": 0.32, "value": "B" },
+    { "start": 0.32, "end": 0.39, "value": "E" },
+    { "start": 0.39, "end": 0.46, "value": "F" },
+    { "start": 0.46, "end": 0.54, "value": "A" },
+    { "start": 0.54, "end": 0.65, "value": "B" },
+    { "start": 0.65, "end": 0.86, "value": "E" },
+    { "start": 0.86, "end": 1.07, "value": "F" },
+    { "start": 1.07, "end": 1.14, "value": "B" },
+    { "start": 1.14, "end": 1.79, "value": "X" },
+    { "start": 1.79, "end": 1.93, "value": "B" },
+    { "start": 1.93, "end": 2.05, "value": "A" },
+    { "start": 2.05, "end": 2.11, "value": "B" },
+    { "start": 2.11, "end": 2.73, "value": "C" },
+    { "start": 2.73, "end": 2.87, "value": "B" },
+    { "start": 2.87, "end": 3.49, "value": "X" },
+    { "start": 3.49, "end": 3.54, "value": "B" },
+    { "start": 3.54, "end": 3.86, "value": "C" },
+    { "start": 3.86, "end": 3.93, "value": "E" },
+    { "start": 3.93, "end": 4.21, "value": "B" },
+    { "start": 4.21, "end": 4.29, "value": "A" },
+    { "start": 4.29, "end": 4.48, "value": "B" },
+    { "start": 4.48, "end": 4.55, "value": "C" },
+    { "start": 4.55, "end": 4.62, "value": "B" },
+    { "start": 4.62, "end": 4.77, "value": "A" },
+    { "start": 4.77, "end": 4.90, "value": "B" },
+    { "start": 4.90, "end": 5.04, "value": "E" },
+    { "start": 5.04, "end": 5.18, "value": "F" },
+    { "start": 5.18, "end": 5.25, "value": "B" },
+    { "start": 5.25, "end": 5.29, "value": "X" }
+  ]
+}

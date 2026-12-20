@@ -7,13 +7,15 @@ const here = f => path.join(__dirname, f);
 const probe = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
 const DUR = {};
 for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^line(\w+)\.wav$/); if (m) DUR[m[1]] = probe(here('vo/' + f)); }
+DUR.__words = {};
+for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^words(\w+)\.json$/); if (m) DUR.__words[m[1]] = JSON.parse(fs.readFileSync(here('vo/' + f), 'utf8')); }
 DUR.__lips = {};
 for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^lip(\w+)\.json$/); if (m) DUR.__lips[m[1]] = JSON.parse(fs.readFileSync(here('vo/' + f), 'utf8')).mouthCues; }
 
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.addInitScript(d => { window.DUR = d; window.LIPS = d.__lips; }, DUR);
+  await page.addInitScript(d => { window.DUR = d; window.LIPS = d.__lips; window.WORDS = d.__words; }, DUR);
   await page.goto('file://' + here('exchange.html'), { waitUntil: 'networkidle' });
   await page.evaluate(() => Promise.all([document.fonts.load('700 60px Fredoka'), document.fonts.load('500 60px Fredoka')]));
   const T = await page.evaluate(() => window.TOTAL);

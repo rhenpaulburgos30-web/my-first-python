@@ -240,13 +240,27 @@ function captions(t) {
     const words = cap.split(' '), chunks = []; let cu = [];
     for (const w of words) { cu.push(w); const len = cu.join(' ').length; if (len > 22 || (/[.!?,]$/.test(w) && len > 10)) { chunks.push(cu); cu = []; } }
     if (cu.length) chunks.push(cu);
-    const total = words.join('').length, lt = clamp((t - s0) / d) * total;
-    let ci = chunks.length - 1, wi = -1, acc = 0;
-    find: for (let i = 0; i < chunks.length; i++) for (let j = 0; j < chunks[i].length; j++) { acc += chunks[i][j].length; if (lt <= acc) { ci = i; wi = j; break find; } }
+    const starts = wordStarts(n, words, d), lt = t - s0;
+    let gi = -1; starts.forEach((st, i) => { if (lt >= st) gi = i; });
+    if (lt > d) gi = -1;
+    let ci = 0, wi = -1, g = 0;
+    for (let i = 0; i < chunks.length; i++) { for (let j = 0; j < chunks[i].length; j++, g++) if (g === Math.max(gi, 0)) { ci = i; wi = gi >= 0 ? j : -1; } }
+    if (lt > d) ci = chunks.length - 1;
     const ch = chunks[ci]; x.font = `700 64px ${F}`; const sp = x.measureText(' ').width, ws = ch.map(w => x.measureText(w).width);
     let px = 540 - (ws.reduce((p, q) => p + q, 0) + sp * (ch.length - 1)) / 2;
     ch.forEach((w, j) => { text(w, px + ws[j] / 2, 1500, 64, j === wi ? '#FFD84D' : '#fff', 14); px += ws[j] + sp; });
   }
+}
+// Start time of each caption word, from whisper.cpp word timings of the actual recording.
+// Caption words are mapped onto the recognised words by their position in the text, so pauses in the voice carry over.
+function wordStarts(n, words, d) {
+  const lens = words.map(w => /\d/.test(w) ? 12 : Math.max(1, w.replace(/[^\p{L}\p{N}]/gu, '').length)) // numbers are spoken long (₱100 = "isang daang piso"), total = lens.reduce((a, b) => a + b, 0);
+  const ww = ((window.WORDS && window.WORDS[n]) || []).map(w => ({ s: w.s, e: Math.max(w.e, w.s + .05), l: Math.max(1, w.w.replace(/[^\p{L}\p{N}]/gu, '').length) }));
+  let acc = 0;
+  if (!ww.length) return lens.map(l => { const st = acc / total * d; acc += l; return st; });
+  const wTotal = ww.reduce((a, w) => a + w.l, 0);
+  return lens.map(l => { const p = acc / total * wTotal; acc += l; let pos = 0;
+    for (const w of ww) { if (p < pos + w.l) return w.s + (p - pos) / w.l * (w.e - w.s); pos += w.l; } return ww[ww.length - 1].e; });
 }
 function vignette(a) { screen(); const g = x.createRadialGradient(540, 960, 420, 540, 960, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
 const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const ocx = oc.getContext('2d');

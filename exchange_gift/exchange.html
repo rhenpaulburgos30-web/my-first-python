@@ -1,0 +1,473 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#000}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// "₱100 ang Budget, iPhone ang Wishlist" — Badong Chronicles Ep 3. render(t) draws the frame at t seconds.
+// window.DUR (voice lengths) and window.LIPS (Rhubarb cues) come from render.js. The timeline is built from the voice lengths.
+const W = 1080, H = 1920;
+const c = document.getElementById('c'), x = c.getContext('2d');
+const OUT = '#1E1E24', LW = 9, F = '"Fredoka", "Noto Color Emoji", sans-serif';
+const MINT = '#BFE6D6', CORAL = '#F5B7A8', LILAC = '#C9C1E3', NAVY = '#26304D', GOLD = '#F6C453', VIOLET = '#A98BD9';
+const SKIN = '#e8b98f', HAIR = '#2b2233', POLO = '#7fb3e6', INK = '#1a1220', KSKIN = '#7A5236', KEYE = '#FFD84D', BEARD = '#2a211c', RSKIN = '#f0c39a';
+const dur = n => (window.DUR && window.DUR[n]) || (String(n) === '4' ? 5.0 : 2);
+
+// ---------- timeline (built from the recorded voice lengths) ----------
+const TL = {}, LINES = []; let cur = 0;
+const hold = d => { cur += d; }, mark = k => { TL[k] = cur; };
+function say(n, who, cap, pre = .3, post = .5) { const s = cur + pre; LINES.push([s, String(n), who, cap]); TL['L' + n] = s; TL['E' + n] = s + dur(n); cur = s + dur(n) + post; }
+mark('s1'); hold(3.4);
+mark('s2'); say(1, 'Rodel', "Excited na 'ko sa gift ko ha!", 1.0, .4); mark('wallet'); hold(.9);
+say(2, 'Badong', 'Si Siento lang ang natira sa 13th month ko. Siya na ang huling pag-asa ng pamilya.', .2, .7);
+mark('s3'); say(3, 'Badong', '...Pwede na.', 2.6, .6);
+mark('s3b'); say(4, 'Badong', 'Wala akong mabibigay na iPhone. Pero kaya kong protektahan ang pangarap niya.', 3.0, .8);
+mark('s4'); hold(2.6);
+mark('s4p'); say(5, 'Rodel', 'Okay team! Bring me... ballpen!', .6, .9); say(6, 'Rodel', 'Bring me... lipstick!', .2, .5);
+say(7, 'Kaloy', "...Pang-guard lang 'yan, pang-pirma sa logbook.", .2, .7); say(8, 'Rodel', 'Bring me... one thousand pesos cash!', .3, 0);
+mark('silence'); hold(1.6); mark('iou'); hold(.6); say(9, 'Badong', 'Sir... pwede po bang installment ang Bring Me?', 0, .9);
+mark('s5'); say(10, 'Rodel', "Wow, salamat Badong! ...Wala pa 'kong iPhone, pero okay lang. Motivation.", .9, .3); hold(1.0);
+mark('s5b'); say(11, 'Kaloy', 'Para sa pundasyon ng bahay mo. Isa-isa lang. Sa 2089, may bahay ka na.', 2.0, 1.6);
+mark('s5c'); say(12, 'Kaloy', '...Amoy bahay.', 1.4, 1.4);
+mark('s6'); say(13, 'Badong', 'Pasensya ka na, Ninong. ₱100 lang talaga kaya ko.', 1.4, 1.0);
+say(14, 'Kaloy', 'Hindi mo kailangang magpanggap na kaya mo lahat. Ang ₱100 na galing sa puso... hindi kailanman kulang.', .4, 1.8);
+mark('s7'); say(15, 'Rodel', 'Badong! Binili ko na gamit 13th month ko. Bagay sa regalo mo!', .8, .3); hold(1.3);
+mark('s7b'); say(16, 'Rodel', "Same budget ha! Kaya 'yan!", 1.6, .2); hold(1.2);
+mark('s7c'); hold(2.4);
+mark('s8'); say(17, 'Badong', "I-follow mo kami. Libre 'yan. ₱0 budget, pero may puso.", .4, .6);
+mark('post'); hold(3.6); mark('next'); hold(2.4); mark('end');
+const T = TL.end;
+const ORDER = ['s1', 's2', 's3', 's3b', 's4', 's4p', 's5', 's5b', 's5c', 's6', 's7', 's7b', 's7c', 's8', 'next', 'end'].map(k => TL[k]);
+const DIPS = [TL.s6, TL.s7, TL.next];
+const WHIPS = [1.35, TL.s2, TL.s3, TL.s3b, TL.s4, TL.s4p, TL.s5, TL.s5b, TL.s5c, TL.s7b, TL.s7c, TL.s8];
+let NOW = 0, SC0 = 0, SC1 = 1;
+
+const talking = (t, who) => LINES.some(([s, n, w]) => w === who && t > s && t < s + dur(n));
+function lip(t, who) { for (const [s, n, w] of LINES) { if (w !== who || t < s || t > s + dur(n)) continue; const cues = (window.LIPS && window.LIPS[n]) || []; const lt = t - s; for (const q of cues) if (lt >= q.start && lt < q.end) return q.value; return 'X'; } return null; }
+const OPEN = { A: 0, B: .3, C: .6, D: 1, E: .7, F: .4, G: .2, H: .6, X: 0 };
+const lipOpen = (t, who) => { const l = lip(t, who); return l ? OPEN[l] : -1; };
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOut = p => 1 - Math.pow(1 - p, 3), easeIn3 = p => p * p * p;
+const easeInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const backOut = p => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+const pop = (t, a, d = .3) => backOut(seg(t, a, a + d));
+const fadeOut = (t, a, b) => 1 - seg(t, a, b);
+
+function shape(fill, lw = LW) { if (fill) { x.fillStyle = fill; x.fill(); } if (lw) { x.lineWidth = lw; x.strokeStyle = OUT; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(); } }
+function ell(cx, cy, rx, ry, fill, lw = LW, rot = 0) { x.beginPath(); x.ellipse(cx, cy, Math.max(rx, .1), Math.max(ry, .1), rot, 0, Math.PI * 2); shape(fill, lw); }
+function rr(x0, y0, w, h, r, fill, lw = LW) { x.beginPath(); x.roundRect(x0, y0, w, h, r); shape(fill, lw); }
+function line(pts, lw = LW, col = OUT) { x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.lineWidth = lw; x.strokeStyle = col; x.lineCap = 'round'; x.lineJoin = 'round'; x.stroke(); }
+function text(s, tx, ty, size, fill, lw = 0, align = 'center', weight = 700) { x.font = `${weight} ${size}px ${F}`; x.textAlign = align; x.textBaseline = 'middle'; if (lw) { x.lineWidth = lw; x.strokeStyle = OUT; x.lineJoin = 'round'; x.strokeText(s, tx, ty); } x.fillStyle = fill; x.fillText(s, tx, ty); }
+function wrap(s, size, maxW) { x.font = `700 ${size}px ${F}`; const out = []; let cu = ''; for (const w of s.split(' ')) { const tr = cu ? cu + ' ' + w : w; if (x.measureText(tr).width > maxW && cu) { out.push(cu); cu = w; } else cu = tr; } if (cu) out.push(cu); return out; }
+function camera(cx = 540, cy = 960, z = 1, sx = 0, sy = 0) { z *= 1 + .035 * easeInOut(seg(NOW, SC0, SC1)); sx += Math.sin(NOW * .7) * 6; sy += Math.cos(NOW * .5) * 5; x.setTransform(z, 0, 0, z, W / 2 - cx * z + sx, H / 2 - cy * z + sy); }
+function screen() { x.setTransform(1, 0, 0, 1, 0, 0); }
+function bg(col) { x.fillStyle = col; x.fillRect(-3000, -3000, 9000, 9000); }
+function star(sx, sy, r, fill = '#fff7c2', lw = 5, n = 4) { x.beginPath(); for (let i = 0; i < n * 2; i++) { const rad = i % 2 ? r * .35 : r, a = i * Math.PI / n - Math.PI / 2; i ? x.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad) : x.moveTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); } x.closePath(); shape(fill, lw); }
+function card(cx, cy, sc, draw, rot = 0) { if (sc <= 0) return; x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(sc, sc); draw(); x.restore(); }
+function parol(px, py, r, glow = 0) { if (glow) { const g = x.createRadialGradient(px, py, r * .3, px, py, r * 3); g.addColorStop(0, `rgba(249,227,167,${glow})`); g.addColorStop(1, 'rgba(249,227,167,0)'); x.fillStyle = g; x.fillRect(px - r * 3, py - r * 3, r * 6, r * 6); } star(px, py, r, '#E07A7A', 6, 5); ell(px, py, r * .35, r * .35, GOLD, 5); }
+function label(s) { screen(); rr(70, 120, 340, 84, 30, 'rgba(30,30,36,.55)', 0); text(s, 240, 163, 40, '#FFD84D'); }
+function ost(t, a, b, s, y = 300, size = 50) { if (t < a || t > b) return; screen(); card(540, y, pop(t, a) * fadeOut(t, b - .2, b), () => { const ls = wrap(s, size, 840); const h = ls.length * size * 1.25 + 44; rr(-460, -h / 2, 920, h, 30, '#fff', 9); ls.forEach((l, i) => text(l, 0, -h / 2 + 22 + size * .65 + i * size * 1.25, size, OUT)); }); }
+
+// ---------- Siento: the ₱100 bill ----------
+// state: 'new' | 'faint' | 'salute' | 'sweat' | 'crumpled' | 'tape' | 'coin'
+function siento(sx, sy, sc, st, t, p = 1) {
+  x.save(); x.translate(sx, sy); x.scale(sc, sc);
+  if (st === 'faint') { x.translate(0, 40 * p); x.rotate(-1.3 * p); }
+  if (st === 'coin') { ell(0, 0, 70, 70, GOLD, 8); ell(0, 0, 52, 52, null, 5); [-20, 20].forEach(ex => { ell(ex, -6, 9, 12, OUT, 0); }); text('1', 0, 36, 30, '#a07f3a'); x.restore(); return; }
+  const wob = st === 'crumpled' ? 1 : 0;
+  x.beginPath(); const pts = [[-110, -60], [0, -64], [110, -60], [114, 0], [110, 60], [0, 64], [-110, 60], [-114, 0]];
+  pts.forEach(([px, py], i) => { const jx = wob * ((i * 37) % 13 - 6), jy = wob * ((i * 53) % 15 - 7); i ? x.lineTo(px + jx, py + jy) : x.moveTo(px + jx, py + jy); }); x.closePath(); shape(VIOLET, 7);
+  rr(-96, -48, 192, 96, 10, null, 3); text('100', -66, -26, 26, '#5b3fa0'); text('100', 66, 30, 26, '#5b3fa0');
+  if (wob) { line([-60, -50, -20, 40], 3, '#7a5bb8'); line([30, -55, 70, 45], 3, '#7a5bb8'); }
+  const fainted = st === 'faint' && p > .6;
+  [-28, 28].forEach(ex => { if (fainted) { line([ex - 12, -12, ex + 12, 12], 5); line([ex - 12, 12, ex + 12, -12], 5); } else { ell(ex, -2, 20, 24, '#fff', 5); ell(ex, 2, 10, 12, OUT, 0); ell(ex - 4, -4, 4, 4, '#fff', 0); } });
+  if (st === 'sweat' || st === 'crumpled') { ell(70, -40 + ((t * 2) % 1) * 30, 9, 13, '#9fd3f0', 3); }
+  if (st === 'tape') { x.save(); x.rotate(-.5); rr(-30, -80, 60, 160, 4, 'rgba(255,245,200,.85)', 3); x.restore(); }
+  x.beginPath(); if (st === 'new' || st === 'tape' || st === 'salute') x.arc(0, 26, 14, .1 * Math.PI, .9 * Math.PI); else x.arc(0, 40, 12, 1.15 * Math.PI, 1.85 * Math.PI); shape(null, 5);
+  line([-60, 64, -66, 110], 6); line([60, 64, 66, 110], 6);
+  if (st === 'salute') { line([90, 10, 60, -40], 6); } else { line([-110, 10, -140, 40], 6); line([110, 10, 140, 40], 6); }
+  x.restore();
+}
+function spinner(cx, cy, r, t) { x.save(); x.translate(cx, cy); for (let i = 0; i < 8; i++) { x.globalAlpha = .25 + .75 * (((i + Math.floor(t * 10)) % 8) / 7); const a = i * Math.PI / 4; ell(Math.cos(a) * r, Math.sin(a) * r, r * .22, r * .22, '#fff', 4); } x.globalAlpha = 1; x.restore(); }
+
+// ---------- Badong (Ep 1 look) ----------
+function badong(o) {
+  const t = o.t || NOW;
+  x.save(); x.translate(o.cx, o.fy); x.scale(o.s, o.s * (1 + Math.sin(NOW * 2.1) * .006));
+  x.beginPath(); x.moveTo(-175, 20); x.lineTo(-150, -200); x.quadraticCurveTo(-140, -265, -70, -270); x.lineTo(70, -270); x.quadraticCurveTo(140, -265, 150, -200); x.lineTo(175, 20); x.closePath(); shape(POLO);
+  rr(-38, -305, 76, 60, 14, SKIN, 7);
+  x.beginPath(); x.moveTo(-70, -270); x.lineTo(0, -228); x.lineTo(-20, -290); x.closePath(); shape('#fff', 6);
+  x.beginPath(); x.moveTo(70, -270); x.lineTo(0, -228); x.lineTo(20, -290); x.closePath(); shape('#fff', 6);
+  line([-28, -240, -30, -130], 6, '#e8577a'); rr(-68, -140, 76, 96, 10, '#fff', 6); rr(-54, -124, 30, 34, 4, '#bcd3f0', 4);
+  rr(40, -200, 100, 70, 10, '#6aa0d8', 6); // shirt pocket
+  x.beginPath(); x.arc(0, -300, 120, .25 * Math.PI, .75 * Math.PI); x.lineWidth = 16; x.strokeStyle = '#3a3147'; x.stroke();
+  ell(-118, -300, 26, 34, '#3a3147', 6); ell(118, -300, 26, 34, '#3a3147', 6);
+  x.save(); x.translate(0, -470 + (o.bob || 0) + Math.sin(NOW * 1.7) * 3); x.rotate(lip(t, 'Badong') ? Math.sin(NOW * 1.4) * .035 : 0);
+  ell(-172, 10, 26, 36, SKIN); ell(172, 10, 26, 36, SKIN); ell(0, 0, 178, 168, SKIN);
+  x.beginPath(); x.moveTo(-182, 10); x.quadraticCurveTo(-196, -190, 0, -195); x.quadraticCurveTo(196, -190, 182, 10);
+  [[150, -70], [115, -35], [80, -90], [40, -45], [0, -95], [-40, -45], [-80, -92], [-118, -38], [-155, -75]].forEach(([px, py]) => x.lineTo(px, py)); x.closePath(); shape(HAIR);
+  bEyes(o);
+  if (o.tear) ell(-72, 40 + o.tear * 120, 11, 17, '#8ec5f0', 4);
+  x.beginPath(); x.arc(0, 50, 14, .1 * Math.PI, .9 * Math.PI); shape(null, 6);
+  line([-40, 78, -10, 72], 5, HAIR); line([10, 72, 40, 78], 5, HAIR);
+  const lp = lip(t, 'Badong'); lp && lp !== 'X' ? lipMouth(lp) : bMouth(o.mouth || 'smile');
+  if (o.blush) { x.globalAlpha = .6; ell(-110, 70, 26, 14, '#f29aa8', 0); ell(110, 70, 26, 14, '#f29aa8', 0); x.globalAlpha = 1; }
+  if (o.sweat) { x.save(); x.translate(170, -70); x.scale(o.sweat, o.sweat); x.beginPath(); x.moveTo(0, -40); x.bezierCurveTo(12, -18, 26, 0, 26, 14); x.arc(0, 14, 26, 0, Math.PI); x.bezierCurveTo(-26, 0, -12, -18, 0, -40); shape('#9fd3f0', 6); x.restore(); }
+  if (o.loading) spinner(0, -260, 46, t);
+  if (o.ghost) ghost(0, 120 - o.ghost * 420, o.ghost);
+  x.restore();
+  if (o.siento) siento(90, -205, .42, o.siento, t, o.sientoP ?? 1);
+  const lh = o.lh || [-180, -60], rh = o.rh || [180, -60];
+  arm(-145, -220, lh); arm(145, -220, rh);
+  if (o.prop) o.prop(lh, rh);
+  x.restore();
+}
+function arm(sx, sy, h, col = POLO, skin = SKIN) { line([sx, sy, h[0], h[1]], 70, OUT); line([sx, sy, h[0], h[1]], 54, col); ell(h[0], h[1], 34, 32, skin, 7); }
+function ghost(gx, gy, p) { if (p <= 0 || p >= 1) return; x.save(); x.globalAlpha = 1 - seg(p, .7, 1); x.translate(gx + Math.sin(p * 10) * 20, gy);
+  x.beginPath(); x.arc(0, 0, 70, Math.PI, 0); x.lineTo(70, 90); for (let i = 0; i < 4; i++) x.quadraticCurveTo(52 - i * 35, 120, 35 - i * 35, 90); x.closePath(); shape('#fff', 7);
+  ell(-24, -6, 9, 12, OUT, 0); ell(24, -6, 9, 12, OUT, 0); ell(0, 34, 10, 14, OUT, 0); x.restore(); }
+function bEyes(o) {
+  const [lx, ly] = o.look || [0, 0], e = o.eyes || 'normal', brows = o.brows || 'normal';
+  const bl = e !== 'dots' && e !== 'wide' && ((NOW + 0.7) % 3.3) < .11;
+  [-62, 62].forEach(ex => { const side = Math.sign(ex);
+    x.beginPath(); x.arc(ex, 30, 44, .15 * Math.PI, .85 * Math.PI); x.lineWidth = 6; x.strokeStyle = '#a07a9a'; x.stroke();
+    if (bl) { x.beginPath(); x.arc(ex, 0, 46, .12 * Math.PI, .88 * Math.PI); shape(null, 8); }
+    else if (e === 'dots') ell(ex, 0, 10, 10, INK, 0);
+    else { ell(ex, 0, 50, 58, '#fff', 6); const pr = e === 'wide' ? 14 : 34; ell(ex + lx * 12, ly * 12 + 4, pr, pr * 1.12, INK, 0); ell(ex + lx * 12 - 12, ly * 12 - 12, e === 'wide' ? 5 : 11, e === 'wide' ? 5 : 13, '#fff', 0);
+      if (e === 'tired' || e === 'serious') { x.save(); x.beginPath(); x.ellipse(ex, 0, 51, 59, 0, 0, Math.PI * 2); x.clip(); x.fillStyle = SKIN; x.fillRect(ex - 60, -70, 120, e === 'tired' ? 70 : 52); x.restore(); line([ex - 50, e === 'tired' ? 0 : -18, ex + 50, e === 'tired' ? 0 : -18], 7); } }
+    const by = -80;
+    if (brows === 'normal') line([ex - 40, by, ex + 40, by - 4], 10, HAIR);
+    if (brows === 'up') line([ex - 40, by - 30, ex + 40, by - 34], 10, HAIR);
+    if (brows === 'worried') line([ex - 40 * side, by + 4, ex + 40 * side, by - 22], 10, HAIR);
+    if (brows === 'determined') line([ex - 40 * side, by - 20, ex + 40 * side, by + 8], 12, HAIR);
+  });
+}
+function bMouth(m) { const my = 105;
+  if (m === 'smile') { x.beginPath(); x.arc(0, my - 14, 30, .2 * Math.PI, .8 * Math.PI); shape(null, 7); }
+  if (m === 'forced') { x.beginPath(); x.moveTo(-70, my - 16); x.quadraticCurveTo(0, my + 40, 70, my - 16); x.closePath(); shape('#fff', 7); line([-60, my - 2, 60, my - 2], 4); for (let k = -2; k <= 2; k++) line([k * 22, my - 14, k * 22, my + 12], 4); }
+  if (m === 'o') ell(0, my, 18, 22, '#7a2a3a', 7);
+  if (m === 'flat') line([-30, my, 30, my], 7);
+  if (m === 'wobble') line([-44, my + 6, -26, my - 6, -9, my + 6, 9, my - 6, 26, my + 6, 44, my - 6], 7);
+  if (m === 'sad') { x.beginPath(); x.arc(0, my + 26, 30, 1.2 * Math.PI, 1.8 * Math.PI); shape(null, 7); } }
+function lipMouth(s) { const my = 108, M = '#7a2a3a';
+  if (s === 'A') line([-30, my, 30, my], 8);
+  if (s === 'B') { rr(-34, my - 12, 68, 24, 12, M, 7); rr(-26, my - 8, 52, 9, 4, '#fff', 0); }
+  if (s === 'C') ell(0, my + 4, 36, 22, M, 7);
+  if (s === 'D') { ell(0, my + 10, 42, 36, M, 7); ell(0, my + 26, 22, 12, '#e8857a', 0); }
+  if (s === 'E') ell(0, my + 6, 26, 28, M, 7);
+  if (s === 'F') ell(0, my + 2, 15, 17, M, 7);
+  if (s === 'G') { rr(-32, my - 10, 64, 22, 10, M, 7); rr(-24, my - 10, 48, 10, 3, '#fff', 0); }
+  if (s === 'H') { ell(0, my + 6, 34, 26, M, 7); ell(0, my - 4, 16, 9, '#e8857a', 0); } }
+
+// ---------- Ninong Kaloy (Ep 2 look + guard cap) ----------
+function kaloy(o) {
+  const t = NOW, sh = o.freeze ? Math.sin(t * 60) * 5 : 0;
+  x.save(); x.translate(o.cx, o.fy); x.scale(o.s, o.s);
+  x.beginPath(); x.moveTo(-130, -650); x.lineTo(-118, -1100); x.quadraticCurveTo(-110, -1150, -60, -1150); x.lineTo(60, -1150); x.quadraticCurveTo(110, -1150, 118, -1100); x.lineTo(130, -650); x.closePath(); shape('#f4f1ea');
+  rr(-55, -1120, 110, 470, 20, '#fff', 6); line([-60, -1140, -40, -660], 6); line([60, -1140, 40, -660], 6);
+  rr(-112, -1040, 44, 52, 8, '#4b7bd8', 5); text('★', -90, -1013, 28, GOLD);
+  rr(-24, -1200, 48, 70, 16, KSKIN, 7);
+  const lh = o.lh || [-170, -700], rh = o.rh || [170, -700];
+  if (!o.noArms) [[-110, -1110, lh], [110, -1110, rh]].forEach(([sx, sy, h]) => { line([sx, sy, h[0], h[1]], 52, OUT); line([sx, sy, h[0], h[1]], 38, '#f4f1ea'); ell(h[0], h[1], 30, 30, KSKIN, 7); });
+  if (o.prop) o.prop(lh, rh);
+  x.save(); x.translate(0, -1250 + Math.sin(NOW * 1.5) * 3);
+  x.beginPath(); x.moveTo(-120, -40); for (let i = 0; i <= 12; i++) { const a = Math.PI + i * Math.PI / 12, r = 150 + (i % 2) * 40; x.lineTo(Math.cos(a) * r, -40 + Math.sin(a) * r * .9); } x.closePath(); shape(BEARD);
+  ell(0, 0, 118, 145, KSKIN);
+  x.save(); x.translate(10, -150); x.rotate(-.12); rr(-70, -30, 140, 46, 14, '#2f3a66', 6); rr(-10, 8, 110, 18, 8, '#1f2848', 5); ell(0, -8, 14, 12, GOLD, 4); x.restore(); // tiny guard cap
+  const [lx, ly] = o.look || [0, 0], e = o.eyes || 'normal', bl = e !== 'wide' && ((NOW + 1.9) % 3.7) < .12;
+  [-50, 50].forEach(ex => { x.globalAlpha = .22; ell(ex, -20, 76, 80, KEYE, 0); x.globalAlpha = 1;
+    if (bl || e === 'closed') { x.beginPath(); x.arc(ex, -24, 36, .15 * Math.PI, .85 * Math.PI); shape(null, 8); return; }
+    ell(ex, -20, 44, 52, KEYE, 7); const pr = e === 'wide' ? 12 : 18; ell(ex + lx * 14, -20 + ly * 14, pr, pr * 1.3, OUT, 0); ell(ex + lx * 14 - 6, -28 + ly * 14, 5, 6, '#fff', 0);
+    if (e === 'half' || e === 'sad') { x.save(); x.beginPath(); x.ellipse(ex, -20, 45, 53, 0, 0, Math.PI * 2); x.clip(); x.fillStyle = KSKIN; x.fillRect(ex - 50, -80, 100, 58); x.restore(); line([ex - 44, -22, ex + 44, -22], 7); }
+    if (e === 'teary') { ell(ex - 14, -10, 9, 9, '#fff', 0); ell(ex + 14, 2, 6, 6, '#fff', 0); x.globalAlpha = .5; ell(ex, 12, 40, 14, '#8ec5f0', 0); x.globalAlpha = 1; } });
+  const brow = e === 'wide' ? -28 : e === 'sad' || e === 'teary' ? 8 : 0;
+  line([-90, -88 + brow, -16, -80 + brow - (e === 'proud' ? 12 : 0)], 12, BEARD); line([16, -80 + brow - (e === 'proud' ? 12 : 0), 90, -88 + brow], 12, BEARD);
+  ell(0, 40, 26, 34, '#6a452d', 7);
+  const op = lipOpen(t, 'Kaloy'); ell(0, 100 + Math.max(0, op) * 6, 22, 5 + Math.max(0, op) * 14, '#3a1a1a', 0);
+  for (let i = 0; i < 6; i++) { const k = i - 2.5; line([k * 10, 140, k * 26 + sh * (i % 2 ? 1 : -1), 290 - Math.abs(k) * 10], 6, BEARD); }
+  [-1, 1].forEach(sd => { for (let i = 0; i < 5; i++) line([sd * 8, 72, sd * (60 + i * 8), 78 + i * 3, sd * (90 + i * 6) + sh, 200 + i * 14], 6, BEARD); });
+  if (o.tear) ell(-58, 30 + o.tear * 90, 10, 16, '#8ec5f0', 4);
+  x.save(); x.rotate(.3); rr(40, 88, 110, 24, 10, '#8b5a2b', 6); ell(152, 100, 12, 12, '#ff8a3d', 0); x.restore();
+  for (let i = 0; i < 3; i++) { const p = ((t * .5 + i / 3) % 1); x.globalAlpha = (1 - p) * .6; ell(160 + p * 40 + Math.sin(p * 8 + i) * 20, 70 - p * 240, 16 + p * 24, 14 + p * 20, '#e9e4ec', 5); x.globalAlpha = 1; }
+  if (o.smoke) { x.globalAlpha = .9; text(o.smoke, 230, -120 - ((t * 30) % 60), 70, '#fff'); x.globalAlpha = 1; }
+  x.restore(); x.restore();
+}
+
+// ---------- Sir Rodel, coworkers ----------
+function rodel(o) {
+  const t = NOW; x.save(); x.translate(o.cx, o.fy); x.scale(o.s, o.s);
+  rr(-60, -420, 50, 420, 18, '#3b3f5c', 6); rr(10, -420, 50, 420, 18, '#3b3f5c', 6); ell(-36, -6, 46, 20, OUT, 0); ell(36, -6, 46, 20, OUT, 0);
+  rr(-95, -800, 190, 400, 40, '#eef3fb'); rr(-95, -440, 190, 24, 6, '#3b3f5c', 5); ell(0, -428, 14, 10, GOLD, 3);
+  line([-30, -790, 0, -660], 5, '#4b7bd8'); line([30, -790, 0, -660], 5, '#4b7bd8'); rr(-34, -665, 68, 50, 8, '#4b7bd8', 5); text('TL', 0, -638, 30, '#fff');
+  const lh = o.lh || [-150, -480], rh = o.rh || [150, -480];
+  [[-90, -770, lh], [90, -770, rh]].forEach(([sx, sy, h]) => { line([sx, sy, h[0], h[1]], 46, OUT); line([sx, sy, h[0], h[1]], 32, '#eef3fb'); ell(h[0], h[1], 26, 26, RSKIN, 6); });
+  if (o.prop) o.prop(lh, rh);
+  x.save(); x.translate(0, -900 + Math.sin(NOW * 1.6) * 3); x.rotate(lip(t, 'Rodel') ? Math.sin(NOW * 1.4) * .04 : 0);
+  ell(0, 0, 92, 108, RSKIN);
+  x.beginPath(); x.moveTo(-94, -10); x.quadraticCurveTo(-90, -120, 10, -118); x.quadraticCurveTo(96, -112, 94, -20); x.quadraticCurveTo(40, -70, -30, -62); x.closePath(); shape('#3a2a22');
+  ell(-92, 0, 14, 20, '#fff', 4); line([-92, 18, -80, 90], 4, '#fff'); // earphone
+  const bl = ((NOW + 2.6) % 3.1) < .11;
+  [-34, 34].forEach(ex => { if (bl) { x.beginPath(); x.arc(ex, -10, 22, .15 * Math.PI, .85 * Math.PI); shape(null, 6); } else { x.beginPath(); x.arc(ex, -2, 20, 1.1 * Math.PI, 1.9 * Math.PI); shape(null, 7); } });
+  line([-56, -46, -14, -52], 7, '#3a2a22'); line([14, -52, 56, -46], 7, '#3a2a22');
+  const op = lipOpen(t, 'Rodel');
+  if (op >= 0 && op > .05) { x.beginPath(); x.moveTo(-40, 42); x.quadraticCurveTo(0, 60 + op * 40, 40, 42); x.closePath(); shape('#7a2a3a', 6); rr(-30, 40, 60, 10, 4, '#fff', 0); }
+  else { x.beginPath(); x.moveTo(-44, 40); x.quadraticCurveTo(0, 86, 44, 40); x.closePath(); shape('#fff', 6); }
+  x.globalAlpha = .5; ell(-58, 30, 16, 9, '#f29aa8', 0); ell(58, 30, 16, 9, '#f29aa8', 0); x.globalAlpha = 1;
+  x.restore(); x.restore();
+}
+function worker(cx, fy, s, o = {}) {
+  x.save(); x.translate(cx, fy); x.scale(s, s);
+  rr(-80, -300, 160, 300, 44, o.top || '#e8577a');
+  if (o.raise) { line([60, -260, 120, -470], 34, OUT); line([60, -260, 120, -470], 22, o.top || '#e8577a'); ell(120, -478, 20, 20, RSKIN, 5);
+    if (o.raise === 'pen') { line([120, -500, 128, -580], 10, '#4b7bd8'); } if (o.raise === 'lip') { rr(108, -560, 26, 60, 6, '#e8344f', 4); } }
+  ell(0, -380, 74, 78, o.skin || RSKIN); x.beginPath(); x.arc(0, -400, 78, Math.PI, 0); x.closePath(); shape(o.hair || '#2b2233', 6);
+  if (o.long) { rr(-84, -420, 30, 150, 14, o.hair || '#2b2233', 5); rr(54, -420, 30, 150, 14, o.hair || '#2b2233', 5); }
+  [-26, 26].forEach(ex => { ell(ex, -376, 15, 18, '#fff', 4); ell(ex + (o.lx || 0) * 5, -374, 8, 10, OUT, 0); });
+  if (o.frozen) line([-16, -330, 16, -330], 5); else { x.beginPath(); x.arc(0, -340, 16, .2 * Math.PI, .8 * Math.PI); shape(null, 5); }
+  x.restore();
+}
+function hollowBlock(cx, cy, s) { x.save(); x.translate(cx, cy); x.scale(s, s); rr(-200, -100, 400, 200, 10, '#a9a9a9', 8); rr(-150, -60, 110, 120, 6, '#6e6e6e', 6); rr(40, -60, 110, 120, 6, '#6e6e6e', 6);
+  for (let i = 0; i < 14; i++) ell(-180 + (i * 73) % 360, -80 + (i * 41) % 160, 3, 3, '#7d7d7d', 0); rr(-14, -104, 28, 208, 4, '#e8344f', 4); x.restore(); }
+
+// ---------- UI: captions, vignette, whip ----------
+function captions(t) {
+  screen();
+  for (const [s0, n, , cap] of LINES) {
+    const d = dur(n); if (t < s0 || t > s0 + d + .25) continue;
+    const words = cap.split(' '), chunks = []; let cu = [];
+    for (const w of words) { cu.push(w); const len = cu.join(' ').length; if (len > 22 || (/[.!?,]$/.test(w) && len > 10)) { chunks.push(cu); cu = []; } }
+    if (cu.length) chunks.push(cu);
+    const total = words.join('').length, lt = clamp((t - s0) / d) * total;
+    let ci = chunks.length - 1, wi = -1, acc = 0;
+    find: for (let i = 0; i < chunks.length; i++) for (let j = 0; j < chunks[i].length; j++) { acc += chunks[i][j].length; if (lt <= acc) { ci = i; wi = j; break find; } }
+    const ch = chunks[ci]; x.font = `700 64px ${F}`; const sp = x.measureText(' ').width, ws = ch.map(w => x.measureText(w).width);
+    let px = 540 - (ws.reduce((p, q) => p + q, 0) + sp * (ch.length - 1)) / 2;
+    ch.forEach((w, j) => { text(w, px + ws[j] / 2, 1500, 64, j === wi ? '#FFD84D' : '#fff', 14); px += ws[j] + sp; });
+  }
+}
+function vignette(a) { screen(); const g = x.createRadialGradient(540, 960, 420, 540, 960, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const ocx = oc.getContext('2d');
+function whip(d) { const dx = d < 0 ? -easeIn3(seg(d, -.2, 0)) * 520 : (1 - easeOut(seg(d, 0, .2))) * 520, blur = Math.abs(dx) * .06;
+  ocx.clearRect(0, 0, W, H); ocx.drawImage(c, 0, 0); screen(); x.fillStyle = OUT; x.fillRect(0, 0, W, H);
+  for (let k = -3; k <= 3; k++) { x.globalAlpha = 1 / 7 + (k === 0 ? .1 : 0); x.drawImage(oc, dx + k * blur, 0); } x.globalAlpha = 1; }
+function vsBanner(t, right) { screen(); card(540, 260, pop(t, 0) , () => {
+  rr(-470, -90, 400, 180, 30, VIOLET, 9); text('₱100', -270, 4, 86, '#fff', 10);
+  rr(70, -90, 400, 180, 30, '#cfd3e6', 9); text(right, 270, 4, right.length > 6 ? 66 : 86, OUT);
+  text('VS', 0, 4, 110, '#FFD84D', 16); }); }
+
+// ---------- scenes ----------
+function hookFace(t, a, right, sientoNew) { // shared by Scene 1 and the loop (Scene 7c)
+  camera(540, 1150, 1.35); bg(MINT);
+  const L = t - a, faint = seg(L, 1.0, 1.4);
+  badong({ cx: 540, fy: 1700, s: 1.2, eyes: 'wide', brows: 'up', mouth: 'o', loading: true, siento: faint > 0 ? 'faint' : 'new', sientoP: faint, look: [0, 0] });
+  vsBanner(t, right);
+}
+function s1(t) {
+  if (t < 1.35) { camera(540, 760, 1); bg(MINT);
+    rr(80, 300, 920, 820, 20, '#fff', 12); rr(60, 1110, 960, 30, 10, '#c9ccd8', 6);
+    text('EXCHANGE GIFT 🎁', 540, 420, 76, OUT); text('Budget: ₱100', 540, 540, 70, '#e8344f');
+    card(540, 820, 1, () => { rr(-360, -150, 720, 300, 6, '#fff7c2', 7); rr(-60, -170, 120, 40, 4, 'rgba(255,255,255,.7)', 3); text('Sir Rodel – Wishlist:', 0, -60, 50, OUT, 0, 'center', 500); text('iPhone 17 Pro Max', 0, 20, 62, OUT); text('(any color) 😊', 0, 92, 46, OUT, 0, 'center', 500); }, -.03);
+    vsBanner(t, 'iPhone'); return; }
+  hookFace(t, 1.35, 'iPhone');
+}
+function cubicle(t) { bg('#e7defa'); x.fillStyle = '#cbbde0'; x.fillRect(-100, 1450, 1300, 600); rr(60, 760, 960, 380, 20, '#b9c6e8'); rr(-100, 1360, 1300, 60, 10, '#d9b48c'); }
+function s2(t) {
+  camera(); cubicle(t);
+  rr(120, 560, 520, 360, 16, '#3a3147'); rr(140, 580, 480, 300, 8, '#f4f6ff', 0);
+  card(380, 730, pop(t, TL.s2 + .3), () => { text('From: HR', -220, -110, 30, '#6b5d72', 0, 'left', 500); text('Christmas Party 2026 🎄', -220, -66, 34, OUT, 0, 'left');
+    ['Due to cost-cutting:', '₱100 exchange gift,', 'BYOB (Bring Your', 'Own Baon).'].forEach((l, i) => text(l, -220, -14 + i * 40, 30, OUT, 0, 'left', 500)); });
+  rr(760, 1240, 90, 120, 14, '#f7a8c0', 6); text('Sana', 805, 1285, 22, OUT); text('All', 805, 1315, 22, OUT);
+  const rx = t < TL.L1 - .6 ? lerp(1400, 860, easeOut(seg(t, TL.s2, TL.L1 - .6))) : t < TL.E1 + .2 ? 860 : lerp(860, 1500, seg(t, TL.E1 + .2, TL.E1 + 1.2));
+  const w = seg(t, TL.wallet, TL.wallet + .3);
+  badong({ cx: 420, fy: 1760, s: 1.0, eyes: w > 0 ? 'normal' : 'tired', look: w > 0 ? [.3, .7] : [1, -.2], mouth: 'flat', siento: w > 0 ? null : 'new', lh: w > 0 ? [-120, -160] : [-180, -60], rh: w > 0 ? [140, -160] : [180, -60] });
+  rodel({ cx: rx, fy: 1800, s: .85, rh: [190, -900], prop: (lh, rh) => { ell(rh[0], rh[1] - 30, 22, 34, RSKIN, 5); } });
+  if (w > 0) card(790, 1060, w * .7, () => { rr(-260, -170, 520, 340, 30, '#8a5a3a', 9); rr(-230, -140, 460, 280, 20, '#6b4430', 5);
+    siento(0, -10, 1.3, t > TL.wallet + .5 ? 'salute' : 'new', t); });
+}
+function phoneApp(t, a, query) {
+  camera(); bg(CORAL);
+  rr(150, 160, 780, 1160, 60, '#2b2233'); rr(180, 200, 720, 1080, 36, '#fff6f0', 0);
+  x.save(); x.beginPath(); x.roundRect(180, 200, 720, 1080, 36); x.clip(); x.fillStyle = '#ff7a45'; x.fillRect(180, 200, 720, 170); x.restore();
+  text('Shop', 290, 255, 46, '#fff'); rr(220, 290, 640, 60, 30, '#fff', 0);
+  const typed = query.slice(0, Math.floor(seg(t, a, a + .8) * query.length)); text('🔍 ' + typed, 250, 321, 32, OUT, 0, 'left', 500);
+}
+function s3(t) {
+  phoneApp(t, TL.s3, 'iPhone 17 Pro Max');
+  card(540, 600, pop(t, TL.s3 + .9), () => { rr(-300, -180, 600, 360, 24, '#fff', 6); rr(-250, -150, 180, 300, 30, '#cfd3e6', 6); ell(-210, -110, 26, 26, '#2b2233', 4); ell(-210, -50, 26, 26, '#2b2233', 4);
+    text('iPhone case', -40, -70, 42, OUT, 0, 'left'); text('₱99', -40, 0, 56, '#ff7a45', 0, 'left'); text('Add to cart', -40, 80, 32, '#6b5d72', 0, 'left', 500); });
+  card(540, 960, pop(t, TL.s3 + 1.6), () => { rr(-300, -100, 600, 200, 24, '#fff', 6); text('Shipping fee: ₱45', 0, -40, 38, OUT, 0, 'center', 500); text('Total: ₱144', 0, 30, 54, t > TL.s3 + 2.3 ? '#e8344f' : OUT); });
+  if (t > TL.s3 + 2.3) card(780, 960, pop(t, TL.s3 + 2.3), () => text('❌', 0, 0, 120, '#e8344f'));
+  badong({ cx: 540, fy: 2050, s: .75, eyes: t > TL.s3 + 2.3 ? 'tired' : 'normal', look: [0, -.8], mouth: 'flat', siento: 'sweat' });
+  label('Attempt 1/2');
+}
+function s3b(t) {
+  phoneApp(t, TL.s3b, 'kahit ano basta Apple');
+  const final = t > TL.s3b + 2.6;
+  if (!final) card(540, 650, pop(t, TL.s3b + .9), () => { rr(-300, -180, 600, 360, 24, '#fff', 6); [[-200, -40], [-140, 20], [-220, 60], [-160, -90]].forEach(([ax, ay]) => { ell(ax, ay, 46, 42, '#e8344f', 5); line([ax, ay - 40, ax + 8, ay - 62], 5); });
+    text('1 kilo mansanas', -60, -40, 40, OUT, 0, 'left'); text('₱98', -60, 30, 56, '#ff7a45', 0, 'left'); });
+  else card(540, 650, pop(t, TL.s3b + 2.6), () => { rr(-300, -180, 600, 360, 24, '#fff', 6); rr(-250, -150, 170, 300, 24, 'rgba(180,220,255,.7)', 6); line([-230, -120, -120, 40], 4, '#fff');
+    text('Screen protector', -50, -80, 38, OUT, 0, 'left'); text('(iPhone 17 Pro Max)', -50, -30, 30, '#6b5d72', 0, 'left', 500); text('₱100', -50, 40, 60, '#2b9e6a', 0, 'left'); text('✅', 200, 110, 70, '#2b9e6a'); });
+  badong({ cx: 540, fy: 2050, s: .75, eyes: final ? 'normal' : 'normal', brows: final ? 'determined' : 'normal', look: final ? [0, 0] : [0, -.8], mouth: 'flat', loading: t > TL.s3b + 1.6 && !final, siento: 'sweat' });
+  label('Attempt 2/2');
+}
+function s4(t) { // Kaloy outside the glass door
+  camera(); bg('#3a4466'); x.fillStyle = '#2f3756'; x.fillRect(-100, 1500, 1300, 600);
+  rr(80, 300, 600, 1220, 12, '#8fd3c0', 10);
+  x.save(); x.beginPath(); x.rect(90, 310, 580, 1200); x.clip();
+  for (let i = 0; i < 14; i++) ell(130 + (i * 97) % 520, 380 + (i % 3) * 30, 12, 12, ['#F6C453', '#e8577a', '#7fb3e6'][i % 3], 0);
+  for (let i = 0; i < 6; i++) worker(150 + i * 95, 1500, .7, { top: ['#e8577a', '#4b7bd8', '#f6c453', '#7fb3e6', '#2b9e6a', '#cbbfe0'][i] });
+  x.fillStyle = 'rgba(220,240,255,.25)'; x.fillRect(80, 300, 600, 1220); x.restore();
+  line([140, 400, 300, 560], 8, 'rgba(255,255,255,.5)');
+  kaloy({ cx: 860, fy: 2050, s: .95, eyes: 'half', look: [-1, 0], smoke: '🥲', lh: [-170, -760], prop: (lh) => { rr(lh[0] - 60, lh[1] - 80, 120, 150, 8, '#2f3a66', 6); } });
+  ost(t, TL.s4 + .3, TL.s4p, 'In this office everybody goes to the party except me.', 220, 46);
+}
+function s4p(t) { // Bring me
+  const quiet = t > TL.silence, iou = t > TL.iou;
+  camera(); bg(CORAL); x.fillStyle = '#e9d5c7'; x.fillRect(-100, 1350, 1300, 700);
+  rr(60, 170, 960, 170, 16, '#e8344f', 8); text('HAPPY HOLIDAYS TEAM ALPHA', 540, 230, 50, '#fff'); text('Christmas Party 2026', 540, 295, 38, '#fff7c2');
+  rr(920, 420, 200, 900, 10, '#8fd3c0', 8); // glass door with Kaloy's face
+  x.save(); x.beginPath(); x.rect(930, 430, 180, 880); x.clip();
+  kaloy({ cx: 1060, fy: 1980, s: .62, eyes: 'normal', look: [-1, 0], lh: [-190, -1250], prop: (lh) => { if (t > TL.L6 && t < TL.silence) rr(lh[0] - 14, lh[1] - 70, 28, 60, 6, '#e8344f', 4); } }); x.restore();
+  const raise = t > TL.E5 && t < TL.L6 + .1 ? 'pen' : t > TL.E6 - .3 && t < TL.L8 ? 'lip' : null;
+  const tops = ['#e8577a', '#4b7bd8', '#f6c453', '#7fb3e6', '#2b9e6a', '#cbbfe0', '#f7a8c0', '#9fd3f0'];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) { const female = (i + r) % 2 === 0;
+    worker(260 + i * 120 + r * 50, 1180 + r * 170, .75, { top: tops[(i + r * 3) % 8], long: female, frozen: quiet, raise: raise === 'pen' || (raise === 'lip' && female) ? raise : null, lx: -1 }); }
+  rodel({ cx: 170, fy: 1700, s: .85, rh: [110, -600], prop: (lh, rh) => { line([rh[0], rh[1], rh[0] - 20, rh[1] - 110], 16); ell(rh[0] - 24, rh[1] - 130, 26, 30, '#3b3f5c', 5); } });
+  badong({ cx: 760, fy: 1960, s: .75, eyes: quiet ? 'wide' : 'normal', brows: quiet ? 'worried' : 'normal', look: [-1, 0], mouth: 'flat', sweat: quiet ? 1 : 0, siento: quiet ? 'crumpled' : 'sweat',
+    rh: iou ? [120, -560] : [180, -60], prop: (lh, rh) => { if (iou) card(rh[0] - 260, rh[1] - 260, pop(t, TL.iou), () => { rr(-220, -90, 440, 180, 8, '#fffbe8', 7); text('IOU ₱1,000', 0, -26, 50, '#e8344f'); text('– Badong (Sahod sa 30)', 0, 34, 30, OUT, 0, 'center', 500); }, .05); } });
+  if (t > TL.L7 && t < TL.E7 + .6) { screen(); card(540, 620, pop(t, TL.L7), () => { rr(-260, -150, 520, 300, 12, '#f4f1ea', 8); text('LOGBOOK', 0, -100, 36, OUT); for (let k = 0; k < 6; k++) text('💋', -150 + (k % 3) * 150, -20 + Math.floor(k / 3) * 90, 56, '#e8344f'); }, -.05); }
+}
+function s5(t) { // Rodel opens the screen protector, then Badong & Siento glance
+  camera(); bg(LILAC);
+  const glance = t > TL.E10 + .2;
+  if (!glance) { rodel({ cx: 540, fy: 2050, s: 1.15, lh: [-130, -700], rh: [130, -700], prop: () => card(0, -640, 1, () => { rr(-190, -90, 380, 180, 16, 'rgba(180,220,255,.9)', 7); text('Screen protector', 0, 0, 36, OUT); }) }); return; }
+  badong({ cx: 540, fy: 1760, s: 1.15, eyes: 'normal', look: [.8, .4], brows: 'up', mouth: 'smile', siento: 'tape' });
+  screen(); siento(840, 1260, .9, 'tape', t);
+}
+function s5b(t) { // the hollow block
+  const L = t - TL.s5b, land = TL.s5b + .5, shake = t > land && t < land + .4 ? Math.sin(t * 90) * 16 * (1 - seg(t, land, land + .4)) : 0;
+  camera(540, 960, 1, shake, shake * .6); bg(LILAC); x.fillStyle = '#b3aad3'; x.fillRect(-100, 1400, 1300, 600);
+  const open = t > TL.s5b + 1.3, by = lerp(-300, 1180, easeIn3(seg(t, TL.s5b, land)));
+  if (!open) { rr(330, by - 170, 420, 340, 16, '#e8344f'); x.fillStyle = GOLD; x.fillRect(515, by - 168, 50, 336); }
+  else hollowBlock(540, 1180, 1.0);
+  kaloy({ cx: 870, fy: 2300, s: .8, eyes: 'proud', look: [-.6, .3], lh: [-150, -800], rh: [130, -800] });
+  const ghostP = seg(t, TL.E11 + .2, TL.E11 + 1.4);
+  badong({ cx: 230, fy: 1900, s: .85, eyes: open ? (ghostP > 0 ? 'dots' : 'wide') : 'normal', look: open ? [.4, .5] : [.3, 0], brows: 'worried', mouth: open ? 'flat' : 'smile', ghost: ghostP, siento: 'tape' });
+}
+function s5c(t) { // Kaloy's gift: Pine Forest air freshener
+  camera(540, 1050, 1.2); bg(LILAC);
+  kaloy({ cx: 540, fy: 2350, s: 1.05, eyes: t > TL.L12 - .4 ? 'teary' : 'normal', look: [0, .4], tear: seg(t, TL.L12 + .2, TL.E12 + 1.0), lh: [-120, -900],
+    prop: (lh) => { x.save(); x.translate(lh[0], lh[1] - 140); x.beginPath(); x.moveTo(0, -120); x.lineTo(80, 0); x.lineTo(40, 0); x.lineTo(100, 100); x.lineTo(-100, 100); x.lineTo(-40, 0); x.lineTo(-80, 0); x.closePath(); shape('#2b9e6a', 7); text('Pine', 0, 30, 28, '#fff'); text('Forest', 0, 64, 26, '#fff'); x.restore(); } });
+}
+function s6(t) { // 3 AM fire exit — the lesson
+  const L = t - TL.s6; camera(540, lerp(1000, 1080, seg(L, 0, 14)), lerp(1, 1.15, easeInOut(seg(L, 0, 14)))); bg(NAVY);
+  for (let i = 0; i < 30; i++) ell((i * 137) % 1080, 300 + (i * 71) % 500, 5, 5, ['#F6C453', '#fff7c2', '#9fc3f5'][i % 3], 0);
+  for (let k = 0; k < 3; k++) { const fp = ((t * .25 + k / 3) % 1); if (fp < .5) { const fx = 200 + k * 300, fy = 260 + k * 40; for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5; x.globalAlpha = 1 - fp * 2; line([fx + Math.cos(a) * fp * 60, fy + Math.sin(a) * fp * 60, fx + Math.cos(a) * fp * 120, fy + Math.sin(a) * fp * 120], 4, ['#F6C453', '#e8577a', '#9fc3f5'][k]); } x.globalAlpha = 1; } }
+  parol(900, 520, 60, .5);
+  x.fillStyle = '#3a4466'; for (let k = 0; k < 8; k++) x.fillRect(-100, 1180 + k * 90, 1300, 50);
+  hollowBlock(540, 1330, .55); ell(540, 1250, 50, 18, '#f39a4c', 5); rr(500, 1220, 80, 40, 8, '#fff', 5);
+  const pat = seg(t, TL.L14 - .1, TL.L14 + .6) * (1 - seg(t, TL.E14 - 1, TL.E14));
+  kaloy({ cx: 760, fy: 2380, s: .9, eyes: 'half', look: [-.6, .3], lh: [lerp(-170, -511, pat), lerp(-700, -1350, pat)], rh: [150, -700] });
+  badong({ cx: 300, fy: 1650, s: .95, eyes: 'tired', look: [lerp(0, .7, seg(t, TL.L14, TL.L14 + 1)), .5], brows: 'worried', mouth: 'sad', tear: seg(t, TL.E14 - 1.5, TL.E14 + .8), bob: pat * 10 });
+  vignette(.55);
+}
+function s7(t) { // Rodel's new iPhone; Siento turns into a coin
+  camera(); bg(MINT);
+  rodel({ cx: 280, fy: 2000, s: 1.0, rh: [170, -800], prop: (lh, rh) => { rr(rh[0] - 50, rh[1] - 180, 100, 180, 16, '#2b2233', 6); rr(rh[0] - 40, rh[1] - 168, 80, 150, 10, 'rgba(180,220,255,.9)', 0); star(rh[0] + 60, rh[1] - 200, 26 + Math.sin(t * 9) * 6, '#fff', 4); star(rh[0] - 70, rh[1] - 120, 18, '#fff', 4); } });
+  const coin = t > TL.E15 + .4;
+  badong({ cx: 760, fy: 1760, s: 1.0, eyes: 'normal', look: [-.7, 0], brows: 'up', mouth: 'forced', siento: coin ? 'coin' : 'sweat', sweat: 1 });
+}
+function s7b(t) { // whiteboard again
+  camera(); bg(MINT);
+  rr(80, 260, 920, 820, 20, '#fff', 12);
+  const wrote = seg(t, TL.s7b + .3, TL.s7b + 1.5); text('New Year\'s Party:'.slice(0, Math.floor(wrote * 17)), 540, 400, 66, OUT); if (wrote >= 1) text('₱100 ulit 😊', 540, 500, 66, '#e8344f');
+  card(540, 760, pop(t, TL.s7b + 1.4), () => { rr(-360, -110, 720, 220, 6, '#fff7c2', 7); text('Sir Rodel – Wishlist:', 0, -40, 46, OUT, 0, 'center', 500); text('AirPods Pro', 0, 34, 60, OUT); }, .03);
+  rodel({ cx: 860, fy: 2050, s: .95, rh: [100, -820], prop: (lh, rh) => { line([rh[0], rh[1], rh[0] - 20, rh[1] - 70], 18, '#e8344f'); } });
+  const slip = t > TL.E16 + .3;
+  badong({ cx: 300, fy: 1900, s: .85, eyes: slip ? 'wide' : 'normal', look: [.3, .4], mouth: slip ? 'o' : 'flat', siento: 'new', rh: [200, -300],
+    prop: (lh, rh) => { if (slip) card(rh[0] + 20, rh[1] - 90, pop(t, TL.E16 + .3), () => { rr(-140, -50, 280, 100, 6, '#fff', 6); text('Sir Rodel', 0, 4, 42, '#e8344f'); }, -.08); } });
+}
+function s8(t) {
+  camera(); bg(MINT);
+  const post = t > TL.post;
+  kaloy({ cx: 800, fy: 2450, s: .85, eyes: post ? 'half' : 'normal', look: post ? [-1, .3] : [0, 0], lh: post ? [-420, -800] : [-170, -700],
+    prop: (lh) => { if (post && t > TL.post + 2.0) hollowBlock(lh[0], lh[1] - 60, .45); } });
+  badong({ cx: 330, fy: 1760, s: 1.0, eyes: post ? 'dots' : 'normal', mouth: post ? 'flat' : 'smile', look: post ? [0, 0] : [.2, 0], siento: post ? 'crumpled' : 'new',
+    lh: post ? [-180, -60] : [-150, -720], rh: post ? [180, -60] : [150, -720], prop: (lh) => { if (!post || t < TL.post + 2.0) hollowBlock(0, post ? -120 : -800, .6); } });
+  if (post) [["COUZ! Ikaw nabunot ko sa family Kris Kringle 🥰", .1], ["Pwede ikaw na muna bumili ng regalo mo? Bayaran kita sa 30 😊", .9]].forEach(([s, d], k) => { screen(); card(540, 300 + k * 190, pop(t, TL.post + d), () => {
+    const ls = wrap(s, 40, 720); const h = ls.length * 50 + 34; rr(-440, -h / 2, 880, h, 30, '#e9e4f5', 7); ell(-390, 0, 34, 34, GOLD, 5); text('J', -390, 2, 34, OUT); ls.forEach((l, i) => text(l, -340, -h / 2 + 42 + i * 50, 40, OUT, 0, 'left', 500)); }); });
+}
+function sNext(t) { camera(); bg('#000'); screen(); card(540, 900, pop(t, TL.next + .2), () => { text('NEXT: Ep 4', 0, -80, 80, '#FFD84D'); wrap('Media Noche: Bawal matulog... pero night shift ka', 54, 900).forEach((l, i) => text(l, 0, 20 + i * 66, 54, '#fff')); }); }
+
+const SCENES = [[TL.s1, s1], [TL.s2, s2], [TL.s3, s3], [TL.s3b, s3b], [TL.s4, s4], [TL.s4p, s4p], [TL.s5, s5], [TL.s5b, s5b], [TL.s5c, s5c], [TL.s6, s6], [TL.s7, s7], [TL.s7b, s7b], [TL.s7c, t => hookFace(t, TL.s7c, 'AirPods')], [TL.s8, s8], [TL.next, sNext]];
+window.render = t => {
+  NOW = t; const k = ORDER.findIndex((a, i) => t >= a && t < ORDER[i + 1]); SC0 = ORDER[Math.max(0, k)]; SC1 = ORDER[Math.max(0, k) + 1] || T;
+  screen(); x.clearRect(0, 0, W, H);
+  let fn = SCENES[0][1]; for (const [a, f] of SCENES) if (t >= a) fn = f; fn(t);
+  if (t < TL.next) vignette(.2);
+  const wb = WHIPS.find(b => Math.abs(t - b) < .2); if (wb !== undefined) whip(t - wb);
+  captions(t);
+  for (const b of DIPS) { const a = 1 - Math.abs(t - b) / .45; if (a > 0) { screen(); x.globalAlpha = a; x.fillStyle = OUT; x.fillRect(0, 0, W, H); x.globalAlpha = 1; } }
+};
+window.frame = t => { render(t); return c.toDataURL('image/jpeg', .92); };
+
+// ---------- emotional sound design (no music) ----------
+window.sfx = async () => {
+  const SR = 44100, ac = new OfflineAudioContext(1, Math.ceil(SR * T), SR), out = ac.destination;
+  const env = (g, v, w, d, atk = .01) => { g.gain.setValueAtTime(.0001, w); g.gain.exponentialRampToValueAtTime(v, w + atk); g.gain.exponentialRampToValueAtTime(.0001, w + d); };
+  const lp = fq => { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = fq; f.connect(out); return f; };
+  const tone = (w, f, d, type = 'sine', v = .1, f2, cut = 12000, atk = .01) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + d); env(g, v, w, d, atk); o.connect(g).connect(lp(cut)); o.start(w); o.stop(w + d + .05); };
+  const noiseBuf = d => { const b = ac.createBuffer(1, Math.ceil(SR * d), SR), a = b.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1; return b; };
+  const noise = (w, d, v = .1, fq = 1200, fq2, type = 'bandpass', atk = .01) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(d); f.type = type; f.frequency.setValueAtTime(fq, w); if (fq2) f.frequency.exponentialRampToValueAtTime(fq2, w + d); env(g, v, w, d, atk); s.connect(f).connect(g).connect(out); s.start(w); };
+  const pad = (w, d, freqs, v, cut = 1400, atk = 1.5, rel = 1.5) => freqs.forEach(f => [-4, 0, 4].forEach(dt => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt * 3;
+    g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + atk); g.gain.setValueAtTime(v, w + d - rel); g.gain.linearRampToValueAtTime(0, w + d); o.connect(g).connect(lp(cut)); o.start(w); o.stop(w + d + .1); }));
+  const bed = (w, d, v, fq, q = 1) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(d); f.type = 'bandpass'; f.frequency.value = fq; f.Q.value = q;
+    g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + .6); g.gain.setValueAtTime(v, w + d - .6); g.gain.linearRampToValueAtTime(0, w + d); s.connect(f).connect(g).connect(out); s.start(w); };
+  const FX = {
+    fight: w => { tone(w, 110, 1.4, 'sine', .45, 38); noise(w, .35, .12, 300, 80, 'lowpass'); [880, 1320].forEach((f, k) => tone(w + .05, f, 1.2, 'triangle', .06 - k * .02)); },
+    eep: w => tone(w, 900, .16, 'sine', .08, 1700),
+    ding: w => { tone(w, 1320, .3, 'sine', .08); tone(w + .1, 1760, .6, 'sine', .07); },
+    drum: w => { for (let k = 0; k < 10; k++) noise(w + k * .05, .05, .06, 1800); tone(w + .55, 150, .3, 'sine', .25, 70); },
+    click: w => tone(w, 1800, .04, 'square', .03),
+    kaching: w => { noise(w, .05, .08, 6000); tone(w + .05, 3520, .5, 'sine', .07); },
+    kachingDown: w => { tone(w, 3520, .5, 'sine', .07, 1300); tone(w + .05, 2600, .6, 'sine', .05, 900); },
+    pop: w => tone(w, 520, .09, 'sine', .1, 1100),
+    whoosh: w => noise(w, .32, .16, 400, 4000, 'bandpass', .12),
+    boom: w => { tone(w, 110, 1.4, 'sine', .45, 38); noise(w, .35, .12, 300, 80, 'lowpass'); },
+    thud: w => { tone(w, 90, .8, 'sine', .55, 35); noise(w, .2, .2, 500, 100, 'lowpass'); },
+    womp: w => { tone(w, 233, .45, 'sawtooth', .07, 220, 900); tone(w + .5, 220, .45, 'sawtooth', .07, 207, 900); tone(w + 1.0, 196, 1.1, 'sawtooth', .08, 175, 800); },
+    heart: w => { for (let k = 0; k < 3; k++) { tone(w + k * .75, 70, .18, 'sine', .45, 45); tone(w + k * .75 + .22, 62, .2, 'sine', .32, 40); } },
+    ghost: w => noise(w, 1.0, .07, 600, 2400, 'bandpass', .4),
+    cricket: w => { for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) tone(w + r * .55 + k * .07, 4300, .05, 'sine', .03); },
+    sparkle: w => { for (let k = 0; k < 7; k++) tone(w + k * .05, 2000 + k * 380, .35, 'sine', .03); },
+    coin: w => { tone(w, 2637, .5, 'sine', .08); tone(w + .08, 3951, .6, 'sine', .05); },
+    marker: w => { for (let k = 0; k < 8; k++) noise(w + k * .14, .1, .04, 3000); },
+    msg: w => { tone(w, 880, .06, 'sine', .07, 1320); tone(w + .06, 1320, .08, 'sine', .05); },
+    firework: w => { noise(w, .5, .03, 900, 300, 'bandpass', .02); },
+  };
+  bed(TL.s2, TL.s3 - TL.s2, .025, 160, .7);                // office hum
+  bed(TL.s4p, TL.silence - TL.s4p, .03, 700, .5);          // party chatter-like murmur, cut dead at the silence
+  pad(TL.L12 - .6, TL.E12 + 1.2 - (TL.L12 - .6), [146.8, 174.6, 220], .016, 700, 1.0, 1.0); // "Amoy bahay"
+  pad(TL.s6 + 1.0, (TL.L14 + dur(14) * .62) - (TL.s6 + 1.0), [130.8, 196, 261.6, 329.6], .017, 1100, 3.0, .8); // lesson swell, drops before the last words
+  bed(TL.s6, TL.s7 - TL.s6, .018, 400, .4);                // night wind
+  const cues = [[1.35, 'fight'], [2.45, 'eep'], [TL.s2 + .3, 'ding'], [TL.wallet + .4, 'drum'],
+    [TL.s3 + .9, 'click'], [TL.s3 + 1.6, 'pop'], [TL.s3 + 2.3, 'kachingDown'], [TL.s3b + .9, 'click'], [TL.s3b + 1.6, 'heart'], [TL.s3b + 2.6, 'kaching'], [TL.s3b + 2.7, 'sparkle'],
+    [TL.E5, 'whoosh'], [TL.E6 - .3, 'whoosh'], [TL.L7, 'pop'], [TL.silence + .5, 'cricket'], [TL.iou, 'womp'],
+    [TL.s5 + .5, 'pop'], [TL.E10 + .3, 'sparkle'], [TL.s5b + .5, 'thud'], [TL.s5b + 1.3, 'pop'], [TL.E11 + .2, 'ghost'], [TL.E11 + .3, 'womp'],
+    [TL.s6 + 3, 'firework'], [TL.s6 + 7, 'firework'], [TL.s6 + 11, 'firework'],
+    [TL.s7 + .2, 'sparkle'], [TL.E15 + .4, 'coin'], [TL.s7b + .3, 'marker'], [TL.E16 + .3, 'heart'], [TL.s7c, 'fight'], [TL.s7c + 1.1, 'eep'],
+    [TL.post + .1, 'msg'], [TL.post + .9, 'msg'], [TL.post + 2.0, 'womp'],
+    ...WHIPS.filter(b => b > 2).map(b => [b - .16, 'whoosh'])];
+  for (const [tm, n] of cues) FX[n](tm);
+  const d = (await ac.startRendering()).getChannelData(0);
+  let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
+  const i16 = new Int16Array(d.length); for (let k = 0; k < d.length; k++) i16[k] = d[k] / peak * .89 * 32767;
+  let s = ''; const u8 = new Uint8Array(i16.buffer); for (let k = 0; k < u8.length; k += 8192) s += String.fromCharCode(...u8.subarray(k, k + 8192));
+  return btoa(s);
+};
+window.TOTAL = T;
+window.VOICE = LINES.map(([s, n]) => [s, n]);
+</script></body></html>

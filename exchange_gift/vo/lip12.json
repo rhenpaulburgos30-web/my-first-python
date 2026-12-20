@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "soundFile": "/home/user/my-first-python/exchange_gift/vo/line12.wav",
+    "duration": 0.80
+  },
+  "mouthCues": [
+    { "start": 0.00, "end": 0.01, "value": "X" },
+    { "start": 0.01, "end": 0.05, "value": "B" },
+    { "start": 0.05, "end": 0.09, "value": "C" },
+    { "start": 0.09, "end": 0.17, "value": "A" },
+    { "start": 0.17, "end": 0.21, "value": "E" },
+    { "start": 0.21, "end": 0.29, "value": "A" },
+    { "start": 0.29, "end": 0.51, "value": "D" },
+    { "start": 0.51, "end": 0.72, "value": "C" },
+    { "start": 0.72, "end": 0.79, "value": "B" },
+    { "start": 0.79, "end": 0.80, "value": "X" }
+  ]
+}

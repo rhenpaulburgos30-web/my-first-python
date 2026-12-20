@@ -254,7 +254,7 @@ function captions(t) {
 // Start time of each caption word, from whisper.cpp word timings of the actual recording.
 // Caption words are mapped onto the recognised words by their position in the text, so pauses in the voice carry over.
 function wordStarts(n, words, d) {
-  const lens = words.map(w => /\d/.test(w) ? 12 : Math.max(1, w.replace(/[^\p{L}\p{N}]/gu, '').length)) // numbers are spoken long (₱100 = "isang daang piso"), total = lens.reduce((a, b) => a + b, 0);
+  const lens = words.map(w => /\d/.test(w) ? 12 : Math.max(1, w.replace(/[^\p{L}\p{N}]/gu, '').length)), total = lens.reduce((a, b) => a + b, 0); // numbers are spoken long (₱100 = "isang daang piso")
   const ww = ((window.WORDS && window.WORDS[n]) || []).map(w => ({ s: w.s, e: Math.max(w.e, w.s + .05), l: Math.max(1, w.w.replace(/[^\p{L}\p{N}]/gu, '').length) }));
   let acc = 0;
   if (!ww.length) return lens.map(l => { const st = acc / total * d; acc += l; return st; });

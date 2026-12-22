@@ -38,11 +38,32 @@ for (const f of fs.readdirSync(here('vo'))) { const m = f.match(/^lip(\w+)\.json
   const sfx = path.join(work, 'sfx.wav');
   fs.writeFileSync(sfx, Buffer.concat([hdr, pcm]));
 
-  const args = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.jpg'), '-i', sfx];
-  let fc = '[1:a]volume=0.6,aformat=channel_layouts=stereo[s];';
-  voice.forEach(([s, n], k) => { args.push('-i', here(`vo/line${n}.wav`)); fc += `[${k + 2}:a]adelay=${Math.round(s * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
-  fc += '[s]' + voice.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${voice.length + 1}:normalize=0:duration=first,alimiter=limit=0.95[a]`;
-  args.push('-filter_complex', fc, '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', here('exchange.mp4'));
-  execFileSync('ffmpeg', args);
+  // Voice polish (tone unchanged): clean low rumble, less mud, more clarity, softer "s", even level,
+  // then a very light room sound that matches where each line happens. Rodel's host lines sound like a mic.
+  const CLEAN = 'highpass=f=80,equalizer=f=280:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1.5:g=2.5,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150';
+  const SPACE = {
+    mic: 'highpass=f=180,lowpass=f=6500,aecho=0.8:0.6:60|120:0.25|0.15,volume=1.25',   // 5, 6, 8: host on a karaoke mic
+    party: 'aecho=0.8:0.85:40|75:0.12|0.07,volume=1.2',                                 // pantry party
+    office: 'aecho=0.8:0.9:25|45:0.07|0.04,volume=1.2',                                 // cubicle / office
+    outside: 'aecho=0.8:0.9:90:0.04,volume=1.2',                                         // fire exit at night
+  };
+  const ROOM = { 5: 'mic', 6: 'mic', 8: 'mic', 7: 'party', 9: 'party', 10: 'party', 11: 'party', 12: 'party', 13: 'outside', 14: 'outside' };
+  const mix = path.join(work, 'mix.wav');
+  const margs = ['-loglevel', 'error', '-y', '-i', sfx];
+  let fc = '[0:a]volume=0.6,aformat=channel_layouts=stereo[s];';
+  voice.forEach(([s, n], k) => { margs.push('-i', here(`vo/line${n}.wav`));
+    fc += `[${k + 1}:a]${CLEAN},${SPACE[ROOM[n] || 'office']},adelay=${Math.round(s * 1000)}:all=1,aformat=channel_layouts=stereo[v${k}];`; });
+  fc += voice.map((_, k) => `[v${k}]`).join('') + `amix=inputs=${voice.length}:normalize=0,apad,asplit=2[vox][key];`
+    + '[s][key]sidechaincompress=threshold=0.04:ratio=4:attack=15:release=300[duck];'   // SFX dip under the voice
+    + '[duck][vox]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.9[a]';
+  margs.push('-filter_complex', fc, '-map', '[a]', '-t', String(T), mix);
+  execFileSync('ffmpeg', margs);
+  // Two-pass loudness normalisation to the platform standard (-14 LUFS, peaks under -1.5 dB)
+  const ln = 'loudnorm=I=-14:TP=-1.5:LRA=11';
+  const an = require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-i', mix, '-af', ln + ':print_format=json', '-f', 'null', '-']).stderr.toString();
+  const j = JSON.parse(an.slice(an.lastIndexOf('{'), an.lastIndexOf('}') + 1));
+  const ln2 = `${ln}:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true`;
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'frames', 'f%04d.jpg'), '-i', mix,
+    '-af', ln2 + ',aresample=44100', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', here('exchange.mp4')]);
   console.log('length', T, 'voice lines', voice.length);
 })();
